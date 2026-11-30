@@ -65,7 +65,7 @@ export default {
     statReady: 'récompenses en attente', new30: '+{n} nouveaux',
     chartTitle: 'Tampons par jour', chartSub: '30 derniers jours',
     recent: 'Clients récents', seeAll: 'Tout voir',
-    setupTitle: 'Bien démarrer', setup1: 'Créez votre carte', setup2: 'Imprimez ou affichez votre QR code', setup3: 'Donnez votre premier tampon', setup4: 'Activez votre abonnement',
+    setupTitle: 'Bien démarrer', setupLinks: 'Ajoutez vos liens de commande et d’avis Google', setupStudent: 'Créez une offre étudiante', setup1: 'Créez votre carte', setup2: 'Imprimez ou affichez votre QR code', setup3: 'Donnez votre premier tampon', setup4: 'Activez votre abonnement',
     previewTitle: 'Votre carte',
   },
   designer: {
@@ -90,6 +90,7 @@ export default {
     title: 'Offres', sub: 'Lancez une promotion limitée dans le temps. Elle s’affiche sur la carte de chaque client tant qu’elle est active.',
     new: 'Nouvelle offre', empty: 'Pas encore d’offre. Essayez un « week-end tampons doublés » pour remplir les jours calmes.',
     offerTitle: 'Titre', offerTitlePh: 'Week-end tampons doublés', description: 'Description', type: 'Type',
+    newStudent: 'Offre étudiante', studentTitlePh: 'Offre étudiante', 
     types: { double: 'Tampons doublés', bonus: 'Tampons bonus', promo: 'Annonce seulement', student: 'Offre étudiante' },
     typeHints: { double: 'Chaque visite compte double.', bonus: 'Des tampons en plus du tampon normal.', promo: 'Un simple message sur la carte, sans tampon en plus.', student: 'Une offre étudiante animée sur la carte. Votre équipe vérifie la carte étudiante au comptoir.' },
     badge: 'Accroche', badgeHint: 'Court et en grand sur la carte, p. ex. -15 % ou 1+1.',

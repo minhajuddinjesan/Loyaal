@@ -48,6 +48,8 @@ export default function Overview() {
   const p = merchant.program;
   const setup = [
     [t('dash.setup1'), !!merchant.updatedAt, '/dashboard/designer'],
+    [t('dash.setupLinks'), !!(merchant.orderUrl || merchant.reviewUrl), '/dashboard/settings'],
+    [t('dash.setupStudent'), (merchant.offers || []).some((o) => o.type === 'student'), '/dashboard/offers?new=student'],
     [t('dash.setup2'), stats.customers > 0, '/dashboard/qr'],
     [t('dash.setup3'), stats.totalVisits > 0, '/dashboard/qr'],
     [t('dash.setup4'), sub.status === 'active', '/dashboard/billing'],

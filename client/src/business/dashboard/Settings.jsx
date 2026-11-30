@@ -64,7 +64,7 @@ export default function Settings() {
       <form className="panel stack" onSubmit={saveLinks}>
         <div><h2>{t('settings.links')}</h2><p className="muted small">{t('settings.linksSub')}</p></div>
         <Field label={<><ShoppingBag size={14} /> {t('settings.orderUrl')}</>} hint={t('settings.orderHint')}>
-          <input type="url" inputMode="url" placeholder="https://www.your-shop.be" value={links.orderUrl} onChange={(e) => setLinks({ ...links, orderUrl: e.target.value })} maxLength={400} />
+          <input inputMode="url" placeholder="https://www.your-shop.be" value={links.orderUrl} onChange={(e) => setLinks({ ...links, orderUrl: e.target.value })} maxLength={400} />
         </Field>
         <Field label={<><Star size={14} /> {t('settings.reviewUrl')}</>} hint={t('settings.reviewHint')}>
           <input inputMode="url" placeholder="https://g.page/r/…/review" value={links.reviewUrl} onChange={(e) => setLinks({ ...links, reviewUrl: e.target.value })} maxLength={400} />

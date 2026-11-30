@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Plus, Megaphone, Trash2, Pause, Play, Pencil, CalendarClock, GraduationCap } from 'lucide-react';
 import { useI18n } from '../../shared/i18n/index.jsx';
 import { useSession } from '../../shared/lib/session.jsx';
@@ -24,6 +25,9 @@ export default function Offers() {
   const [editing, setEditing] = useState(null); // offer object or null
   const [busy, setBusy] = useState(false);
   const offers = merchant.offers || [];
+  const [params, setParams] = useSearchParams();
+  const newStudent = () => setEditing({ ...empty(), type: 'student', title: t('offers.studentTitlePh'), badge: '-10%' });
+  useEffect(() => { if (params.get('new') === 'student') { newStudent(); setParams({}, { replace: true }); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (fn) => {
     setBusy(true);
@@ -46,7 +50,10 @@ export default function Offers() {
     <div className="page">
       <header className="page__head">
         <div><h1>{t('offers.title')}</h1><p className="muted">{t('offers.sub')}</p></div>
-        <button className="btn btn--primary" onClick={() => setEditing(empty())}><Plus size={18} /> {t('offers.new')}</button>
+        <div className="row-actions">
+          <button className="btn btn--soft" onClick={newStudent}><GraduationCap size={18} /> {t('offers.newStudent')}</button>
+          <button className="btn btn--primary" onClick={() => setEditing(empty())}><Plus size={18} /> {t('offers.new')}</button>
+        </div>
       </header>
 
       {offers.length === 0 ? (

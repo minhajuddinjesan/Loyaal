@@ -65,7 +65,7 @@ export default {
     statReady: 'rewards waiting to be claimed', new30: '+{n} new',
     chartTitle: 'Stamps per day', chartSub: 'Last 30 days',
     recent: 'Recent customers', seeAll: 'See all',
-    setupTitle: 'Get set up', setup1: 'Design your card', setup2: 'Print or show your QR code', setup3: 'Collect your first stamp', setup4: 'Activate your subscription',
+    setupTitle: 'Get set up', setupLinks: 'Add your order and Google review links', setupStudent: 'Create a student offer', setup1: 'Design your card', setup2: 'Print or show your QR code', setup3: 'Collect your first stamp', setup4: 'Activate your subscription',
     previewTitle: 'Your card',
   },
   designer: {
@@ -90,6 +90,7 @@ export default {
     title: 'Offers', sub: 'Run a promotion for a limited time. It shows on every customer’s card while it’s active.',
     new: 'New offer', empty: 'No offers yet. Try a “double stamp weekend” to bring people in on quiet days.',
     offerTitle: 'Title', offerTitlePh: 'Double stamp weekend', description: 'Description', type: 'Type',
+    newStudent: 'Student offer', studentTitlePh: 'Student deal', 
     types: { double: 'Double stamps', bonus: 'Bonus stamps', promo: 'Announcement only', student: 'Student offer' },
     typeHints: { double: 'Each visit counts as two stamps.', bonus: 'Extra stamps on top of the normal one.', promo: 'Just a message on the card, no extra stamps.', student: 'An animated student deal on the card. Your staff check the student card at the counter.' },
     badge: 'Highlight', badgeHint: 'Short and big on the card, e.g. -15% or 1+1.',

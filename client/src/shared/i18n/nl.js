@@ -65,7 +65,7 @@ export default {
     statReady: 'beloningen klaar om op te halen', new30: '+{n} nieuw',
     chartTitle: 'Stempels per dag', chartSub: 'Laatste 30 dagen',
     recent: 'Recente klanten', seeAll: 'Alles bekijken',
-    setupTitle: 'Aan de slag', setup1: 'Ontwerp je kaart', setup2: 'Print of toon je QR-code', setup3: 'Geef je eerste stempel', setup4: 'Activeer je abonnement',
+    setupTitle: 'Aan de slag', setupLinks: 'Voeg je bestel- en Google-reviewlink toe', setupStudent: 'Maak een studentenactie', setup1: 'Ontwerp je kaart', setup2: 'Print of toon je QR-code', setup3: 'Geef je eerste stempel', setup4: 'Activeer je abonnement',
     previewTitle: 'Je kaart',
   },
   designer: {
@@ -90,6 +90,7 @@ export default {
     title: 'Acties', sub: 'Organiseer een tijdelijke promotie. Ze staat op de kaart van elke klant zolang ze loopt.',
     new: 'Nieuwe actie', empty: 'Nog geen acties. Probeer een “dubbele-stempelweekend” om rustige dagen op te vullen.',
     offerTitle: 'Titel', offerTitlePh: 'Dubbele-stempelweekend', description: 'Beschrijving', type: 'Soort',
+    newStudent: 'Studentenactie', studentTitlePh: 'Studentendeal', 
     types: { double: 'Dubbele stempels', bonus: 'Extra stempels', promo: 'Enkel aankondiging', student: 'Studentenactie' },
     typeHints: { double: 'Elk bezoek telt als twee stempels.', bonus: 'Extra stempels bovenop de gewone.', promo: 'Enkel een bericht op de kaart, geen extra stempels.', student: 'Een geanimeerde studentendeal op de kaart. Je personeel controleert de studentenkaart aan de kassa.' },
     badge: 'Blikvanger', badgeHint: 'Kort en groot op de kaart, bv. -15% of 1+1.',
