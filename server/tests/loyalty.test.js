@@ -79,3 +79,23 @@ test('rotating counter codes expire', () => {
   assert.equal(verifyCounterToken('other', token, t), false);
   assert.equal(verifyCounterToken(secret, 'garbage', t), false);
 });
+
+test('stamp hours: scans outside the set hours give no stamp, staff still can', async () => {
+  const { withinStampHours } = await import('../src/shared/loyalty.js');
+  const program = sanitizeProgram({ stampHours: { enabled: true, from: '11:00', to: '22:00' } });
+  const merchant = { program, offers: [], subscription: { status: 'active' } };
+  // 30 Nov is winter time in Belgium: UTC+1
+  assert.equal(withinStampHours(program, new Date('2026-11-30T09:59:00Z')), false); // 10:59
+  assert.equal(withinStampHours(program, new Date('2026-11-30T10:00:00Z')), true); // 11:00
+  assert.equal(withinStampHours(program, new Date('2026-11-30T21:00:00Z')), false); // 22:00
+  const night = sanitizeProgram({ stampHours: { enabled: true, from: '18:00', to: '02:00' } });
+  assert.equal(withinStampHours(night, new Date('2026-11-30T23:30:00Z')), true); // 00:30
+  assert.equal(withinStampHours(night, new Date('2026-11-30T12:00:00Z')), false); // 13:00
+  const m = newMembership({ merchantId: 'm', customerId: 'c' });
+  const early = new Date('2026-11-30T07:00:00Z');
+  const r = addStamp(m, merchant, { at: early });
+  assert.equal(r.reason, 'closed');
+  assert.deepEqual(r.hours, { from: '11:00', to: '22:00' });
+  assert.equal(addStamp(m, merchant, { at: early, viaStaff: true }).ok, true);
+  assert.equal(withinStampHours(sanitizeProgram({}), early), true); // off by default
+});

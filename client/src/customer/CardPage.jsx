@@ -259,7 +259,7 @@ export default function CardPage() {
       setAnimateStamp(Math.min(res.membership.stamps, res.card.program.stampsRequired) - 1);
       setCelebrate({ title: res.stamp.added > 1 ? t('card.stampsAdded', { n: res.stamp.added }) : t('card.stampAdded'), text: res.stamp.offer ? t('card.offerApplied', { offer: res.stamp.offer }) : '' });
     } else if (res.stamp && res.stamp.reason !== 'no_scan') {
-      setNotice({ kind: 'warn', text: errorText(t, { code: res.stamp.reason }, { time: res.stamp.retryAt ? fmtTime(res.stamp.retryAt) : '' }) });
+      setNotice({ kind: 'warn', text: errorText(t, { code: res.stamp.reason }, { time: res.stamp.retryAt ? fmtTime(res.stamp.retryAt) : '', ...res.stamp.hours }) });
     }
   };
 

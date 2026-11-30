@@ -16,11 +16,23 @@ export function programExpired(program, at = new Date()) {
   return !!program.validUntil && program.validUntil < new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(at);
 }
 
+/** Is `at` inside the merchant's stamp hours (Belgian time)? Always true when the option is off. */
+export function withinStampHours(program, at = new Date()) {
+  const h = program.stampHours;
+  if (!h?.enabled) return true;
+  const now = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
+  return h.from < h.to ? now >= h.from && now < h.to : now >= h.from || now < h.to;
+}
+
 /** Returns { ok, membership, added, offer } or { ok:false, reason, retryAt? } */
 export function addStamp(membership, merchant, { at = new Date(), viaStaff = false } = {}) {
   const program = merchant.program;
   if (!subscriptionActive(merchant, at)) return { ok: false, reason: 'paused' };
   if (programExpired(program, at)) return { ok: false, reason: 'expired' };
+
+  if (!viaStaff && !withinStampHours(program, at)) {
+    return { ok: false, reason: 'closed', hours: { from: program.stampHours.from, to: program.stampHours.to } };
+  }
 
   if (!viaStaff && membership.lastStampAt && program.cooldownHours > 0) {
     const next = new Date(new Date(membership.lastStampAt).getTime() + program.cooldownHours * 3600_000);

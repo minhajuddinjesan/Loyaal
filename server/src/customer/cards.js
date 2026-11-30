@@ -81,7 +81,7 @@ async function tryStamp(merchant, membership, { token, poster }, customer) {
   const result = addStamp(membership, merchant);
   if (!result.ok) {
     await logActivity('stamp_blocked', { merchant, customer, meta: { reason: result.reason, via } });
-    return { membership, stamp: { ok: false, reason: result.reason, retryAt: result.retryAt } };
+    return { membership, stamp: { ok: false, reason: result.reason, retryAt: result.retryAt, hours: result.hours } };
   }
   await db.memberships.update(membership._id, result.membership);
   await logActivity('stamp', { merchant, customer, meta: { added: result.added, stamps: result.membership.stamps, via, ...(result.offer && { offer: result.offer.title }) } });

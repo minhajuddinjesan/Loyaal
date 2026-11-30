@@ -38,6 +38,7 @@ export default function Designer() {
   const [busy, setBusy] = useState(false);
   const dirty = useMemo(() => JSON.stringify(p) !== JSON.stringify(merchant.program), [p, merchant.program]);
   const set = (k, v) => setP((cur) => ({ ...cur, [k]: v }));
+  const hours = p.stampHours || { enabled: false, from: '11:00', to: '22:00' };
   const setColor = (k, v) => setP((cur) => ({ ...cur, colors: { ...cur.colors, [k]: v } }));
 
   useEffect(() => { if (previewStamps > p.stampsRequired) setPreviewStamps(p.stampsRequired); }, [p.stampsRequired, previewStamps]);
@@ -157,6 +158,13 @@ export default function Designer() {
                   {[1, 2, 4, 8, 12, 24, 48, 72, 168].map((h) => <option key={h} value={h}>{t('designer.hours', { n: h })}</option>)}
                 </select>
               </Field>
+              <Toggle checked={!!p.stampHours?.enabled} onChange={(v) => set('stampHours', { ...hours, enabled: v })} label={t('designer.stampHours')} hint={t('designer.stampHoursHint')} />
+              {p.stampHours?.enabled && (
+                <div className="row2">
+                  <Field label={t('designer.stampFrom')}><input type="time" value={hours.from} onChange={(e) => set('stampHours', { ...hours, from: e.target.value })} /></Field>
+                  <Field label={t('designer.stampTo')}><input type="time" value={hours.to} onChange={(e) => set('stampHours', { ...hours, to: e.target.value })} /></Field>
+                </div>
+              )}
               <Toggle checked={p.requireCounterCode} onChange={(v) => set('requireCounterCode', v)} label={t('designer.requireCounter')} hint={t('designer.requireCounterHint')} />
               <Field label={t('designer.validUntil')} hint={t('designer.validUntilHint')}>
                 <input type="date" value={p.validUntil} onChange={(e) => set('validUntil', e.target.value)} />

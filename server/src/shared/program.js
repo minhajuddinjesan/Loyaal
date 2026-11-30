@@ -21,6 +21,8 @@ export function defaultProgram(businessName = 'My business') {
     welcome: 'Thanks for visiting! Collect stamps and enjoy a reward on us.',
     terms: '',
     cooldownHours: 4,
+    // Optional window (Belgian time) when scanning gives a stamp, e.g. opening hours. 'to' before 'from' = open past midnight.
+    stampHours: { enabled: false, from: '11:00', to: '22:00' },
     requireCounterCode: false,
     validUntil: '',
   };
@@ -48,6 +50,12 @@ export function sanitizeProgram(input = {}, current = defaultProgram()) {
   if ('welcome' in input) p.welcome = str(input.welcome, 200);
   if ('terms' in input) p.terms = str(input.terms, 600);
   if ('cooldownHours' in input) p.cooldownHours = clampInt(input.cooldownHours, 0, 168, current.cooldownHours);
+  if (input.stampHours) {
+    const cur = current.stampHours || defaultProgram().stampHours;
+    const hhmm = (v, fb) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : fb);
+    p.stampHours = { enabled: !!input.stampHours.enabled, from: hhmm(input.stampHours.from, cur.from), to: hhmm(input.stampHours.to, cur.to) };
+    if (p.stampHours.from === p.stampHours.to) p.stampHours.enabled = false;
+  }
   if ('requireCounterCode' in input) p.requireCounterCode = !!input.requireCounterCode;
   if ('validUntil' in input) p.validUntil = /^\d{4}-\d{2}-\d{2}$/.test(input.validUntil || '') ? input.validUntil : '';
   return p;
