@@ -1,0 +1,25 @@
+{
+  "name": "loyaal",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Digital loyalty cards for Belgian businesses — merchants design a stamp card, customers scan a QR code to collect stamps.",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm:dev -w server\" \"npm:dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "seed": "npm run seed -w server",
+    "test": "npm test -w server"
+  },
+  "devDependencies": {
+    "@rollup/wasm-node": "^4.69.0",
+    "concurrently": "^9.1.0",
+    "rollup": "npm:@rollup/wasm-node@^4.69.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

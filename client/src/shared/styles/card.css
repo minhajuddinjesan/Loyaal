@@ -1,0 +1,56 @@
+/* The loyalty card */
+.lcard {
+  --bg: #1f2a44; --accent: #ffb547; --fg: #fff;
+  position: relative; isolation: isolate; /* no overflow:hidden so the card grows taller when many stamps need room */
+  width: 100%; max-width: 400px; aspect-ratio: 1.586; /* credit-card ratio */
+  border-radius: 22px; padding: 18px 20px; color: var(--fg);
+  background-color: var(--bg);
+  display: grid; grid-template-rows: auto 1fr auto; gap: 10px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 24px 48px -20px rgba(0,0,0,.45), 0 8px 16px -8px rgba(0,0,0,.25);
+  container-type: inline-size;
+}
+.lcard::before { /* soft light from the top-left */
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.22), transparent 55%), radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 60%);
+}
+.lcard__fx { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: -1; pointer-events: none; }
+.lcard__shine { position: absolute; inset: -50%; z-index: -1; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.14) 48%, transparent 56%); transform: translateX(-30%); animation: shine 7s ease-in-out infinite; pointer-events: none; }
+@keyframes shine { 0%, 60% { transform: translateX(-40%); } 100% { transform: translateX(40%); } }
+
+.lcard__head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.lcard__logo { width: 42px; height: 42px; border-radius: 12px; flex: none; display: grid; place-items: center; overflow: hidden; background: color-mix(in srgb, var(--fg) 14%, transparent); font-weight: 800; font-family: var(--display); font-size: 1rem; }
+.lcard__logo img { width: 100%; height: 100%; object-fit: cover; }
+.lcard__titles { display: grid; min-width: 0; line-height: 1.2; }
+.lcard__titles strong { font-family: var(--display); font-size: 1.08rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcard__titles span { font-size: .76rem; opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcard__count { margin-left: auto; font-size: .8rem; opacity: .85; font-variant-numeric: tabular-nums; }
+.lcard__count b { font-family: var(--display); font-size: 1.5rem; color: var(--accent); }
+
+.lcard__stamps { display: grid; gap: clamp(5px, 2.2cqi, 10px); align-content: center; justify-items: center; }
+.lcard__stamp {
+  width: min(50px, 16cqi); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  border: 2px dashed color-mix(in srgb, var(--fg) 35%, transparent); color: color-mix(in srgb, var(--fg) 40%, transparent);
+}
+.lcard__stamp.is-on { border: 0; background: var(--accent); color: var(--bg); box-shadow: 0 4px 10px -3px rgba(0,0,0,.35), inset 0 -3px 0 rgba(0,0,0,.12); }
+.lcard__stamp.is-last:not(.is-on) { border-style: solid; border-color: var(--accent); color: var(--accent); }
+
+.lcard__foot { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: .82rem; }
+.lcard__reward-label { text-transform: uppercase; font-size: .66rem; letter-spacing: .1em; opacity: .65; font-weight: 700; }
+.lcard__reward { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcard__ready { margin-left: auto; background: var(--accent); color: var(--bg); padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: .74rem; white-space: nowrap; }
+
+/* Layout: bold — big count, chunky stamps */
+.lcard--bold { border-radius: 26px; }
+.lcard--bold .lcard__titles strong { font-size: 1.25rem; font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; }
+.lcard--bold .lcard__stamp { border-radius: 14px; }
+.lcard--bold .lcard__stamp.is-on { transform: rotate(-6deg); }
+.lcard--bold .lcard__count b { font-size: 1.9rem; }
+
+/* Layout: minimal — light lines, no glow */
+.lcard--minimal::before { background: none; }
+.lcard--minimal { box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 14%, transparent) inset, 0 20px 40px -24px rgba(0,0,0,.35); }
+.lcard--minimal .lcard__stamp { border-style: solid; border-width: 1.5px; }
+.lcard--minimal .lcard__stamp.is-on { background: transparent; color: var(--accent); border: 2px solid var(--accent); box-shadow: none; }
+.lcard--minimal .lcard__logo { background: transparent; border: 1.5px solid color-mix(in srgb, var(--fg) 25%, transparent); }
+
+.lcard--compact { padding: 14px 16px; border-radius: 18px; }

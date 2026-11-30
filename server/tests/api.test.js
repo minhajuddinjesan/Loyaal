@@ -1,0 +1,136 @@
+// End-to-end through the HTTP API with an isolated file database.
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import os from 'node:os';
+import path from 'node:path';
+import { createFileStore } from '../src/shared/db/fileStore.js';
+import { initDb, db } from '../src/shared/db/index.js';
+import { createApp } from '../src/app.js';
+import { counterToken } from '../src/shared/qrToken.js';
+
+let base, server, cookie = '';
+const call = async (method, url, body, headers = {}) => {
+  const res = await fetch(base + url, {
+    method, headers: { 'content-type': 'application/json', cookie, ...headers },
+    body: body ? JSON.stringify(body) : undefined, redirect: 'manual',
+  });
+  const set = res.headers.get('set-cookie');
+  if (set) cookie = set.split(';')[0];
+  const type = res.headers.get('content-type') || '';
+  return { status: res.status, body: type.includes('json') ? await res.json() : await res.text() };
+};
+
+before(async () => {
+  await initDb(await createFileStore(path.join(os.tmpdir(), `loyaal-test-${Date.now()}.json`)));
+  server = createApp().listen(0);
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(() => server.close());
+
+test('merchant signs up, customer collects stamps and claims reward', async () => {
+  let r = await call('POST', '/api/auth/signup', { businessName: 'Frituur Test', email: 'f@test.be', password: 'longpassword', acceptTerms: true });
+  assert.equal(r.status, 201);
+  const slug = r.body.merchant.slug;
+  assert.equal(slug, 'frituur-test');
+  assert.equal(r.body.merchant.passwordHash, undefined);
+  assert.equal(r.body.merchant.subscription.status, 'trialing');
+
+  r = await call('PUT', '/api/merchant/program', { stampsRequired: 2, reward: 'Free fries', cooldownHours: 0, requireCounterCode: true });
+  assert.equal(r.body.merchant.program.reward, 'Free fries');
+  const pin = r.body.merchant.staffPin;
+  const merchantCookie = cookie; cookie = '';
+
+  // Poster scan without a counter code is refused when the merchant requires the rotating code
+  r = await call('POST', `/api/public/cards/${slug}/join`, { name: 'Ana', consent: true, poster: true });
+  assert.equal(r.status, 201);
+  assert.equal(r.body.stamp.reason, 'counter_required');
+  const ct = { 'x-customer-token': r.body.customerToken };
+
+  // Just opening the link (no scan) never stamps
+  r = await call('POST', `/api/public/cards/${slug}/stamp`, {}, ct);
+  assert.equal(r.body.stamp.reason, 'no_scan');
+
+  const m = await db.merchants.findOne({ slug });
+  r = await call('POST', `/api/public/cards/${slug}/stamp`, { token: counterToken(m.qrSecret).token }, ct);
+  assert.equal(r.body.stamp.ok, true);
+  r = await call('POST', `/api/public/cards/${slug}/stamp`, { token: '1.bad' }, ct);
+  assert.equal(r.body.stamp.reason, 'code_expired');
+  r = await call('POST', `/api/public/cards/${slug}/stamp`, { token: counterToken(m.qrSecret).token }, ct);
+  assert.equal(r.body.membership.stamps, 2);
+
+  r = await call('POST', `/api/public/cards/${slug}/redeem`, { pin: '0000' === pin ? '1111' : '0000' }, ct);
+  assert.equal(r.body.error, 'pin_wrong');
+  r = await call('POST', `/api/public/cards/${slug}/redeem`, { pin }, ct);
+  assert.equal(r.body.membership.stamps, 0);
+  assert.equal(r.body.membership.rewardsRedeemed, 1);
+
+  cookie = merchantCookie;
+  r = await call('GET', '/api/merchant/customers');
+  assert.equal(r.body.customers.length, 1);
+  assert.equal(r.body.customers[0].name, 'Ana');
+  assert.equal(r.body.customers[0].visits, 2);
+  r = await call('GET', '/api/merchant/stats');
+  assert.equal(r.body.customers, 1);
+  assert.equal(r.body.rewards30, 1);
+
+  // Customer deletes their data
+  cookie = '';
+  await call('DELETE', '/api/public/me', null, ct);
+  cookie = merchantCookie;
+  r = await call('GET', '/api/merchant/customers');
+  assert.equal(r.body.customers.length, 0);
+});
+
+test('demo billing turns the subscription on and off', async () => {
+  let r = await call('POST', '/api/billing/checkout');
+  assert.equal(r.body.demo, true);
+  assert.equal(r.body.merchant.subscription.status, 'active');
+  r = await call('POST', '/api/billing/portal');
+  assert.equal(r.body.merchant.subscription.status, 'canceled');
+  const slug = r.body.merchant.slug;
+  cookie = '';
+  r = await call('GET', `/api/public/cards/${slug}`);
+  assert.equal(r.body.card.paused, true);
+});
+
+test('wallet endpoints explain when not configured', async () => {
+  const r = await call('GET', '/api/wallet/frituur-test/apple');
+  assert.equal(r.status, 501);
+  assert.equal(r.body.error, 'apple_wallet_not_configured');
+});
+
+test('merchant routes need a login', async () => {
+  cookie = '';
+  assert.equal((await call('GET', '/api/merchant/customers')).status, 401);
+});
+
+test('developer admin: own login, sees businesses, customers and activity, can suspend', async () => {
+  cookie = '';
+  assert.equal((await call('GET', '/api/admin/overview')).status, 401);
+  assert.equal((await call('POST', '/api/admin/login', { email: 'admin@loyaal.be', password: 'wrong' })).status, 401);
+  // a business login must not open the admin area
+  await call('POST', '/api/auth/login', { email: 'f@test.be', password: 'longpassword' });
+  assert.equal((await call('GET', '/api/admin/overview')).status, 401);
+  cookie = '';
+  let r = await call('POST', '/api/admin/login', { email: 'admin@loyaal.be', password: 'admin1234' });
+  assert.equal(r.status, 200);
+  r = await call('GET', '/api/admin/overview');
+  assert.equal(r.body.totals.merchants, 1);
+  r = await call('GET', '/api/admin/merchants');
+  const id = r.body.merchants[0].id;
+  r = await call('GET', `/api/admin/merchants/${id}`);
+  assert.equal(r.body.merchant.passwordHash, undefined);
+  assert.ok(r.body.activity.some((a) => a.type === 'merchant_signup'));
+  r = await call('GET', '/api/admin/activity?type=stamp');
+  assert.ok(r.body.activity.length >= 2);
+  assert.ok(r.body.activity.every((a) => a.type === 'stamp'));
+  await call('POST', `/api/admin/merchants/${id}/action`, { action: 'suspend', reason: 'test' });
+  const adminCookie = cookie; cookie = '';
+  r = await call('POST', '/api/auth/login', { email: 'f@test.be', password: 'longpassword' });
+  assert.equal(r.body.error, 'account_suspended');
+  cookie = adminCookie;
+  await call('POST', `/api/admin/merchants/${id}/action`, { action: 'unsuspend' });
+  r = await call('GET', '/api/admin/activity?type=admin_suspend');
+  assert.equal(r.body.activity.length, 1);
+});

@@ -1,0 +1,65 @@
+/* Developer admin area */
+.dash--admin .side { background: #0d0b16; }
+.dash--admin { background: linear-gradient(to right, #0d0b16 252px, transparent 252px); }
+@media (max-width: 960px) { .dash--admin { background: none; } }
+.dash--admin .side__nav a.is-active { box-shadow: inset 3px 0 0 #8b7bff; }
+.dash--admin .side__nav a.is-active svg { color: #8b7bff; }
+.admin-badge { background: #5b3df5; color: #fff; }
+
+.alogin { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: radial-gradient(700px 400px at 50% 0%, #2a1f4a, transparent 70%), #0d0b16; }
+.alogin__box { width: min(400px, 100%); background: #fff; border-radius: 24px; padding: 30px; box-shadow: var(--shadow-lg); }
+.alogin__box h1 { margin: 0; }
+.alogin__box p { margin: 0; }
+.alogin__box a { color: var(--violet); }
+.alogin__badge { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #5b3df5; color: #fff; }
+
+.chart__bar--violet { background: linear-gradient(to top, #c4b8ff, #5b3df5); }
+.chart__dot--green { background: var(--green); }
+
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed__item { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line-2); }
+.feed__item:last-child { border-bottom: 0; }
+.feed__icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--line-2); color: var(--muted); }
+.feed__icon--coral { background: var(--coral-soft); color: var(--coral-d); }
+.feed__icon--green { background: #dcfce7; color: #166534; }
+.feed__icon--blue { background: #dbeafe; color: #1d4ed8; }
+.feed__icon--violet { background: #ede9fe; color: #5b3df5; }
+.feed__icon--amber { background: #fef3c7; color: #b45309; }
+.feed__icon--dark { background: var(--ink); color: #fff; }
+.feed__text { font-size: .9rem; }
+.feed__meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-top: 2px; }
+.feed__meta button, .feed__meta span { background: none; border: 0; padding: 0; color: var(--muted); font-size: inherit; }
+.feed__meta button:hover { color: var(--violet); text-decoration: underline; }
+.feed__meta > * + *::before { content: '·'; margin-right: 8px; color: var(--line); }
+.feed time { font-size: .76rem; color: var(--muted); white-space: nowrap; }
+
+.toplist { list-style: none; margin: 0; padding: 0; display: grid; }
+.toplist li { display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; padding: 10px 6px; border-radius: 12px; cursor: pointer; }
+.toplist li:hover { background: #fdfaf6; }
+.toplist b { display: block; font-size: .92rem; }
+.toplist small { color: var(--muted); font-size: .76rem; }
+.toplist__num { text-align: right; }
+.biz-dot { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-family: var(--display); flex: none; overflow: hidden; }
+.biz-dot img { width: 100%; height: 100%; object-fit: cover; }
+.biz-dot--lg { width: 56px; height: 56px; border-radius: 16px; font-size: 1.4rem; }
+.biz-head { display: flex; gap: 14px; align-items: center; }
+.biz-head h1 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tabs--panel { margin: 0; padding: 0 12px; }
+.dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 16px 0 0; font-size: .88rem; }
+.dl dt { color: var(--muted); }
+.dl dd { margin: 0; font-weight: 500; word-break: break-all; }
+.contact-list { display: grid; gap: 8px; font-size: .9rem; }
+.contact-list a, .contact-list span { display: inline-flex; gap: 8px; align-items: center; color: var(--ink-2); text-decoration: none; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mini-offer { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.mini-offer svg { color: var(--violet); margin-top: 3px; flex: none; }
+.card-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.card-tags .chip { border: 0; cursor: pointer; }
+.card-tags .chip:hover { background: #ede9fe; color: #5b3df5; }
+.card-row { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; width: 100%; }
+.card-row b { display: block; }
+.card-row small { color: var(--muted); }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.filters select, .plain-input { height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+.plain-input { width: 100%; }
+.chip--ended { background: #fef3c7; color: #92400e; }
