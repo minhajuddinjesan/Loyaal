@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download, Trash2 } from 'lucide-react';
+import { Download, Trash2, ShoppingBag, Star } from 'lucide-react';
 import { useI18n, LANGS } from '../../shared/i18n/index.jsx';
 import { useSession } from '../../shared/lib/session.jsx';
 import { api, errorText } from '../../shared/lib/api.js';
@@ -17,6 +17,7 @@ export default function Settings() {
     businessName: merchant.businessName, city: merchant.city, category: merchant.category, language: merchant.language,
     address: merchant.address, phone: merchant.phone, website: merchant.website, vatNumber: merchant.vatNumber,
   });
+  const [links, setLinks] = useState({ orderUrl: merchant.orderUrl || '', reviewUrl: merchant.reviewUrl || '' });
   const [pw, setPw] = useState({ current: '', next: '' });
   const [confirm, setConfirm] = useState('');
   const set = (k) => (e) => setProfile({ ...profile, [k]: e.target.value });
@@ -24,6 +25,10 @@ export default function Settings() {
   const saveProfile = async (e) => {
     e.preventDefault();
     try { const { merchant: m } = await api('/merchant/profile', { method: 'PUT', body: profile }); setMerchant(m); toast(t('common.saved')); } catch (err) { toast(errorText(t, err), 'error'); }
+  };
+  const saveLinks = async (e) => {
+    e.preventDefault();
+    try { const { merchant: m } = await api('/merchant/profile', { method: 'PUT', body: links }); setMerchant(m); setLinks({ orderUrl: m.orderUrl || '', reviewUrl: m.reviewUrl || '' }); toast(t('common.saved')); } catch (err) { toast(errorText(t, err), 'error'); }
   };
   const savePw = async (e) => {
     e.preventDefault();
@@ -53,6 +58,17 @@ export default function Settings() {
           <Field label={t('settings.website')}><input value={profile.website} onChange={set('website')} maxLength={120} /></Field>
         </div>
         <Field label={t('settings.vat')}><input value={profile.vatNumber} onChange={set('vatNumber')} placeholder="BE0123.456.789" maxLength={30} /></Field>
+        <div><button className="btn btn--primary">{t('common.save')}</button></div>
+      </form>
+
+      <form className="panel stack" onSubmit={saveLinks}>
+        <div><h2>{t('settings.links')}</h2><p className="muted small">{t('settings.linksSub')}</p></div>
+        <Field label={<><ShoppingBag size={14} /> {t('settings.orderUrl')}</>} hint={t('settings.orderHint')}>
+          <input type="url" inputMode="url" placeholder="https://www.your-shop.be" value={links.orderUrl} onChange={(e) => setLinks({ ...links, orderUrl: e.target.value })} maxLength={400} />
+        </Field>
+        <Field label={<><Star size={14} /> {t('settings.reviewUrl')}</>} hint={t('settings.reviewHint')}>
+          <input inputMode="url" placeholder="https://g.page/r/…/review" value={links.reviewUrl} onChange={(e) => setLinks({ ...links, reviewUrl: e.target.value })} maxLength={400} />
+        </Field>
         <div><button className="btn btn--primary">{t('common.save')}</button></div>
       </form>
 

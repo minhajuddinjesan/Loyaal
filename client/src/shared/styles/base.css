@@ -93,6 +93,7 @@ input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
 .field { display: grid; gap: 6px; }
 .field__label { font-size: .84rem; font-weight: 600; color: var(--ink-2); }
+.field__label svg { vertical-align: -2px; }
 .field__hint { font-size: .78rem; color: var(--muted); }
 .field input, .field select, .field textarea, .inline-form input, .search input, .copy-field input {
   width: 100%; height: 44px; padding: 0 14px; border-radius: var(--r-sm); border: 1px solid var(--line); background: #fff;

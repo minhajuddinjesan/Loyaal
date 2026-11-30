@@ -5,7 +5,7 @@ import { requireMerchant, publicMerchant, clearSession } from '../shared/session
 import { sanitizeProgram, sanitizeOffer, LANGS, belgianDate } from '../shared/program.js';
 import { addStamp, redeemReward } from '../shared/loyalty.js';
 import { counterToken } from '../shared/qrToken.js';
-import { HttpError, now, str } from '../shared/util.js';
+import { HttpError, now, str, webUrl, reviewUrl } from '../shared/util.js';
 import { logActivity, removeCustomer } from '../shared/activity.js';
 
 const r = Router();
@@ -36,6 +36,12 @@ r.put('/profile', async (req, res, next) => {
       if (k in req.body) patch[k] = str(req.body[k], max);
     }
     if (patch.businessName === '') delete patch.businessName;
+    for (const [k, parse] of [['orderUrl', webUrl], ['reviewUrl', reviewUrl]]) {
+      if (!(k in req.body)) continue;
+      const url = parse(req.body[k]);
+      if (url === null) throw new HttpError(400, 'invalid_url');
+      patch[k] = url;
+    }
     if (LANGS.includes(req.body.language)) patch.language = req.body.language;
     const out = await save(req, patch);
     await logActivity('profile_updated', { merchant: req.merchant, meta: { fields: Object.keys(patch) } });

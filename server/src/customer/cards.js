@@ -37,9 +37,11 @@ export const cardView = (m) => ({
   address: m.address,
   phone: m.phone,
   website: m.website,
+  orderUrl: m.orderUrl || '',
+  reviewUrl: m.reviewUrl || '',
   language: m.language,
   program: m.program,
-  offers: activeOffers(m.offers).map(({ id, title, description, type, bonusStamps, endsOn }) => ({ id, title, description, type, bonusStamps, endsOn })),
+  offers: activeOffers(m.offers).map(({ id, title, description, type, bonusStamps, badge, endsOn }) => ({ id, title, description, type, bonusStamps, badge, endsOn })),
   paused: !subscriptionActive(m),
   expired: programExpired(m.program),
 });

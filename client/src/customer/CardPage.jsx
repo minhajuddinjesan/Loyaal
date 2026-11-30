@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Gift, Megaphone, Wallet, Plus, History, Lock, PartyPopper, Info, AlertTriangle, PauseCircle, MapPin, Phone, Globe, Delete } from 'lucide-react';
+import { Gift, Megaphone, Wallet, Plus, History, Lock, PartyPopper, Info, AlertTriangle, PauseCircle, MapPin, Phone, Globe, Delete, GraduationCap, ShoppingBag, Star, ArrowUpRight, Sparkles } from 'lucide-react';
 import { useI18n } from '../shared/i18n/index.jsx';
 import { useSession } from '../shared/lib/session.jsx';
 import { api, customerStore, errorText } from '../shared/lib/api.js';
@@ -24,6 +24,65 @@ function Progress({ program, stamps }) {
         {left === 0 ? <b className="cprog__ready"><Gift size={18} /> {t('card.ready')}</b> : <b>{left === 1 ? t('card.stampLeft') : t('card.stampsLeft', { n: left })}</b>}
       </div>
       <div className="cprog__bar"><motion.span initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.9, ease: 'easeOut' }} /></div>
+    </div>
+  );
+}
+
+const GoogleG = () => (
+  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+    <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z" />
+    <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z" />
+    <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z" />
+    <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z" />
+  </svg>
+);
+
+/** Student deal: an eye-catching animated banner. Staff check the student card at the counter. */
+function StudentOffer({ offer, preview }) {
+  const { t, fmtDate } = useI18n();
+  return (
+    <motion.div className="cstudent" initial={preview ? false : { opacity: 0, y: 24, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: 'spring', stiffness: 170, damping: 16, delay: 0.35 }}>
+      <span className="cstudent__shine" aria-hidden="true" />
+      {[0, 1, 2, 3].map((i) => <Sparkles key={i} className={`cstudent__spark cstudent__spark--${i}`} size={14} aria-hidden="true" />)}
+      <motion.div className="cstudent__cap" animate={{ rotate: [-8, 8, -8], y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut' }}>
+        <GraduationCap size={30} />
+      </motion.div>
+      <div className="cstudent__body">
+        <span className="cstudent__tag">{t('card.studentTag')}</span>
+        <b>{offer.title}</b>
+        {offer.description && <p>{offer.description}</p>}
+        {offer.endsOn ? <small>{t('card.ends', { date: fmtDate(offer.endsOn, { day: 'numeric', month: 'long' }) })}</small> : !offer.description && <small>{t('card.studentShow')}</small>}
+      </div>
+      {offer.badge && (
+        <motion.div className="cstudent__badge" initial={preview ? false : { scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: -8 }} transition={{ type: 'spring', stiffness: 300, damping: 12, delay: 0.7 }}>
+          {offer.badge}
+        </motion.div>
+      )}
+    </motion.div>
+  );
+}
+
+/** "Order online" + "Review us on Google" buttons, when the business has set those links. */
+function CardLinks({ card }) {
+  const { t } = useI18n();
+  if (!card.orderUrl && !card.reviewUrl) return null;
+  return (
+    <div className="clinks">
+      {card.orderUrl && (
+        <a className="clink clink--order" href={card.orderUrl} target="_blank" rel="noopener noreferrer">
+          <ShoppingBag size={20} />
+          <span><b>{t('card.orderMore')}</b><small>{t('card.orderSub')}</small></span>
+          <ArrowUpRight size={18} className="clink__arrow" />
+        </a>
+      )}
+      {card.reviewUrl && (
+        <a className="clink clink--review" href={card.reviewUrl} target="_blank" rel="noopener noreferrer">
+          <GoogleG />
+          <span><b>{t('card.review')}</b><small className="clink__stars">{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} fill="currentColor" style={{ animationDelay: `${i * 0.12}s` }} />)}</small></span>
+          <ArrowUpRight size={18} className="clink__arrow" />
+        </a>
+      )}
     </div>
   );
 }
@@ -59,7 +118,11 @@ export function CardView({ card, membership, animateStamp = -1, onClaim, wallet,
         </motion.button>
       )}
 
-      {card.offers?.map((o) => (
+      {membership && <CardLinks card={card} />}
+
+      {membership && card.offers?.filter((o) => o.type === 'student').map((o) => <StudentOffer key={o.id} offer={o} preview={preview} />)}
+
+      {card.offers?.filter((o) => o.type !== 'student').map((o) => (
         <div className="coffer" key={o.id}>
           <Megaphone size={18} />
           <div>
@@ -115,7 +178,9 @@ export function CardView({ card, membership, animateStamp = -1, onClaim, wallet,
 
 export function CustomerPreview({ merchant, program, stamps }) {
   const { t } = useI18n();
-  const card = { businessName: merchant.businessName, program, offers: (merchant.offers || []).filter((o) => o.active).slice(0, 1) };
+  const active = (merchant.offers || []).filter((o) => o.active);
+  const offers = [...active.filter((o) => o.type === 'student').slice(0, 1), ...active.filter((o) => o.type !== 'student').slice(0, 1)];
+  const card = { businessName: merchant.businessName, program, offers, orderUrl: merchant.orderUrl, reviewUrl: merchant.reviewUrl };
   const membership = { stamps, visits: stamps, rewardsRedeemed: 0, totalStamps: stamps };
   return (
     <div className="phone phone--sm">

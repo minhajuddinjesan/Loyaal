@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Megaphone, Trash2, Pause, Play, Pencil, CalendarClock } from 'lucide-react';
+import { Plus, Megaphone, Trash2, Pause, Play, Pencil, CalendarClock, GraduationCap } from 'lucide-react';
 import { useI18n } from '../../shared/i18n/index.jsx';
 import { useSession } from '../../shared/lib/session.jsx';
 import { api, errorText } from '../../shared/lib/api.js';
@@ -15,7 +15,7 @@ function offerState(o) {
   return 'active';
 }
 
-const empty = () => ({ title: '', description: '', type: 'double', bonusStamps: 1, startsOn: today(), endsOn: '', active: true });
+const empty = () => ({ title: '', description: '', type: 'double', bonusStamps: 1, badge: '', startsOn: today(), endsOn: '', active: true });
 
 export default function Offers() {
   const { t, fmtDate } = useI18n();
@@ -61,9 +61,9 @@ export default function Offers() {
             const st = offerState(o);
             return (
               <article className={`offer offer--${st}`} key={o.id}>
-                <div className="offer__badge">{o.type === 'double' ? '×2' : o.type === 'bonus' ? `+${o.bonusStamps}` : <Megaphone size={18} />}</div>
+                <div className="offer__badge">{o.type === 'double' ? '×2' : o.type === 'bonus' ? `+${o.bonusStamps}` : o.type === 'student' ? <GraduationCap size={20} /> : <Megaphone size={18} />}</div>
                 <div className="offer__body">
-                  <div className="offer__top"><h3>{o.title}</h3><span className={`chip chip--${st}`}>{t(`offers.${st}`)}</span></div>
+                  <div className="offer__top"><h3>{o.title}{o.type === 'student' && o.badge ? ` · ${o.badge}` : ''}</h3><span className={`chip chip--${st}`}>{t(`offers.${st}`)}</span></div>
                   {o.description && <p>{o.description}</p>}
                   <small><CalendarClock size={14} /> {fmtDate(o.startsOn)}{o.endsOn ? ` → ${fmtDate(o.endsOn)}` : ''} · {t(`offers.types.${o.type}`)}</small>
                 </div>
@@ -86,10 +86,13 @@ export default function Offers() {
             <div className="field">
               <span className="field__label">{t('offers.type')}</span>
               <div className="seg">
-                {['double', 'bonus', 'promo'].map((x) => <button type="button" key={x} className={editing.type === x ? 'is-on' : ''} onClick={() => setEditing({ ...editing, type: x })}>{t(`offers.types.${x}`)}</button>)}
+                {['double', 'bonus', 'promo', 'student'].map((x) => <button type="button" key={x} className={editing.type === x ? 'is-on' : ''} onClick={() => setEditing({ ...editing, type: x })}>{t(`offers.types.${x}`)}</button>)}
               </div>
               <span className="field__hint">{t(`offers.typeHints.${editing.type}`)}</span>
             </div>
+            {editing.type === 'student' && (
+              <Field label={t('offers.badge')} hint={t('offers.badgeHint')}><input maxLength={12} value={editing.badge || ''} placeholder="-15%" onChange={set('badge')} /></Field>
+            )}
             {editing.type === 'bonus' && (
               <Field label={t('offers.bonusStamps')}><input type="number" min={1} max={10} value={editing.bonusStamps} onChange={(e) => setEditing({ ...editing, bonusStamps: Number(e.target.value) })} /></Field>
             )}

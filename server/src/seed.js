@@ -22,7 +22,9 @@ const SHOPS = [
     email: DEMO.email, businessName: 'Café Mokka', city: 'Antwerpen', category: 'cafe', language: 'en', customers: 22, ageDays: 45,
     subscription: () => ({ status: 'trialing', trialEndsAt: new Date(Date.now() + 14 * DAY).toISOString() }),
     program: { name: 'Mokka Coffee Club', reward: 'Free cappuccino', rewardDetails: 'Any size, any milk. One reward per visit.', stampsRequired: 8, colors: { bg: '#3b2318', accent: '#f3b562', text: '#fff7ee' }, icon: 'coffee', layout: 'classic', pattern: 'dots', welcome: 'Welkom! Every coffee earns a stamp — the 8th one is on us.', cooldownHours: 2 },
-    offers: () => [{ id: newId(), title: 'Double stamp weekend', description: 'Every visit counts twice until Sunday.', type: 'double', bonusStamps: 0, startsOn: isoDay(0), endsOn: isoDay(10), active: true, createdAt: new Date().toISOString() }],
+    offers: () => [{ id: newId(), title: 'Double stamp weekend', description: 'Every visit counts twice until Sunday.', type: 'double', bonusStamps: 0, startsOn: isoDay(0), endsOn: isoDay(10), active: true, createdAt: new Date().toISOString() },
+      { id: newId(), title: 'Student deal', description: 'Show your student card at the counter for 15% off every drink.', type: 'student', bonusStamps: 0, badge: '-15%', startsOn: isoDay(0), endsOn: '', active: true, createdAt: new Date().toISOString() }],
+    links: { orderUrl: 'https://www.antwerpfrenchtacos.be/', reviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJdemo-loyaal-cafe-mokka' },
   },
   {
     email: 'pizzeria@demo.loyaal.be', businessName: 'Pizzeria Sole', city: 'Gent', category: 'restaurant', language: 'nl', customers: 9, ageDays: 20,
@@ -87,7 +89,7 @@ async function seedShop(shop) {
     await db.memberships.insert(ms);
   }
   await db.merchants.update(merchant._id, {
-    program: merchant.program, offers: shop.offers(), staffPin: '1234', demo: true, createdAt: createdAt.toISOString(), subscription: shop.subscription(),
+    program: merchant.program, offers: shop.offers(), staffPin: '1234', demo: true, ...shop.links, createdAt: createdAt.toISOString(), subscription: shop.subscription(),
   });
   return merchant;
 }

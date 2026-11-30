@@ -134,3 +134,28 @@ test('developer admin: own login, sees businesses, customers and activity, can s
   r = await call('GET', '/api/admin/activity?type=admin_suspend');
   assert.equal(r.body.activity.length, 1);
 });
+
+test('order link, Google review link and student offer reach the customer card', async () => {
+  cookie = '';
+  let r = await call('POST', '/api/auth/signup', { businessName: 'Taco Test', email: 'tacos@test.be', password: 'longpassword', acceptTerms: true });
+  const slug = r.body.merchant.slug;
+
+  r = await call('PUT', '/api/merchant/profile', { orderUrl: 'javascript:alert(1)' });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.error, 'invalid_url');
+
+  r = await call('PUT', '/api/merchant/profile', { orderUrl: 'www.antwerpfrenchtacos.be', reviewUrl: 'ChIJN1t_tDeuEmsRUsoyG83frY4' });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.merchant.orderUrl, 'https://www.antwerpfrenchtacos.be/');
+  assert.equal(r.body.merchant.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJN1t_tDeuEmsRUsoyG83frY4');
+
+  r = await call('POST', '/api/merchant/offers', { title: 'Student deal', type: 'student', badge: '-15%', description: 'Show your student card' });
+  assert.equal(r.body.merchant.offers[0].type, 'student');
+  assert.equal(r.body.merchant.offers[0].badge, '-15%');
+
+  cookie = '';
+  r = await call('GET', `/api/public/cards/${slug}`);
+  assert.equal(r.body.card.orderUrl, 'https://www.antwerpfrenchtacos.be/');
+  assert.ok(r.body.card.reviewUrl.includes('placeid='));
+  assert.equal(r.body.card.offers[0].badge, '-15%');
+});

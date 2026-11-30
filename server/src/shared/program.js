@@ -4,7 +4,7 @@ import { clampInt, str, isHex, newId } from './util.js';
 export const ICONS = ['coffee', 'pizza', 'utensils', 'croissant', 'icecream', 'scissors', 'star', 'heart', 'beer', 'sparkles', 'shopping', 'dumbbell'];
 export const LAYOUTS = ['classic', 'bold', 'minimal'];
 export const PATTERNS = ['none', 'dots', 'waves', 'grid'];
-export const OFFER_TYPES = ['double', 'bonus', 'promo'];
+export const OFFER_TYPES = ['double', 'bonus', 'promo', 'student'];
 export const LANGS = ['nl', 'fr', 'en'];
 
 export function defaultProgram(businessName = 'My business') {
@@ -62,6 +62,8 @@ export function sanitizeOffer(input = {}, existing = {}) {
     description: str(input.description ?? existing.description, 240),
     type,
     bonusStamps: type === 'bonus' ? clampInt(input.bonusStamps ?? existing.bonusStamps, 1, 10, 1) : 0,
+    // Big highlight on a student offer, e.g. "-15%" or "1+1". Staff check the student card at the counter.
+    badge: type === 'student' ? str(input.badge ?? existing.badge, 12) : '',
     startsOn: date(input.startsOn, existing.startsOn || new Date().toISOString().slice(0, 10)),
     endsOn: date(input.endsOn, existing.endsOn || ''),
     active: 'active' in input ? !!input.active : existing.active ?? true,
