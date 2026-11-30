@@ -19,7 +19,7 @@ export default function Billing() {
     if (!c) return;
     toast(c === 'success' ? t('billing.success') : t('billing.cancelled'), c === 'success' ? 'ok' : 'error');
     setParams({}, { replace: true });
-    if (c === 'success') setTimeout(() => api('/auth/me').then((d) => setMerchant(d.merchant)), 1500); // webhook may take a moment
+    if (c === 'success') api('/billing/sync', { method: 'POST' }).then((d) => setMerchant(d.merchant)).catch(() => {}); // don't wait for the webhook
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = async (path) => {
@@ -33,9 +33,11 @@ export default function Billing() {
   };
 
   const status = sub.status === 'trialing' && !sub.live ? 'inactive' : sub.status || 'inactive';
-  const detail = sub.status === 'trialing' ? t('billing.trialEnds', { date: fmtDate(sub.trialEndsAt) })
+  const detail = sub.status === 'trialing' && sub.subscribed ? t('billing.firstCharge', { date: fmtDate(sub.trialEndsAt) })
+    : sub.status === 'past_due' ? t('billing.pastDue')
+    : sub.status === 'trialing' ? t('billing.trialEnds', { date: fmtDate(sub.trialEndsAt) })
     : sub.status === 'active' && sub.currentPeriodEnd ? (sub.cancelAtPeriodEnd ? t('billing.cancelsOn', { date: fmtDate(sub.currentPeriodEnd) }) : t('billing.renews', { date: fmtDate(sub.currentPeriodEnd) })) : '';
-  const paying = sub.status === 'active' || sub.status === 'past_due';
+  const paying = sub.subscribed || sub.status === 'active' || sub.status === 'past_due';
 
   return (
     <div className="page page--narrow">
@@ -63,7 +65,8 @@ export default function Billing() {
           {!paying && <button className="btn btn--primary btn--lg" onClick={() => go('checkout')} disabled={busy}><CreditCard size={18} /> {t('billing.subscribe')}</button>}
           {paying && <button className="btn btn--soft btn--lg" onClick={() => go('portal')} disabled={busy}>{config.stripe ? <><ExternalLink size={16} /> {t('billing.manage')}</> : t('billing.cancelDemo')}</button>}
         </div>
-        <p className="muted small">{t('billing.methods')}</p>
+        {!paying && sub.status === 'trialing' && sub.live && <p className="small">{t('billing.trialHint')}</p>}
+        <p className="muted small">{t('billing.auto')} {t('billing.methods')}</p>
       </section>
     </div>
   );

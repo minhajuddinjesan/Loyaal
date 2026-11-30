@@ -25,7 +25,8 @@ export default function Layout() {
 
   const banner = !sub.live
     ? { tone: 'danger', icon: AlertTriangle, text: sub.status === 'trialing' ? t('dash.trialEnded') : t('dash.inactiveBanner') }
-    : sub.status === 'trialing' ? { tone: 'info', icon: Clock, text: t('dash.trialBanner', { days: sub.daysLeft }) } : null;
+    : sub.status === 'past_due' ? { tone: 'danger', icon: AlertTriangle, text: t('dash.pastDueBanner'), cta: t('dash.fixPayment') }
+    : sub.status === 'trialing' && !sub.subscribed ? { tone: 'info', icon: Clock, text: t('dash.trialBanner', { days: sub.daysLeft }) } : null;
 
   return (
     <div className={`dash ${open ? 'is-open' : ''}`}>
@@ -62,7 +63,7 @@ export default function Layout() {
         {banner && loc.pathname !== '/dashboard/billing' && (
           <div className={`banner banner--${banner.tone}`}>
             <banner.icon size={18} /> <span>{banner.text}</span>
-            <Link to="/dashboard/billing" className="btn btn--sm btn--dark">{t('dash.subscribeNow')}</Link>
+            <Link to="/dashboard/billing" className="btn btn--sm btn--dark">{banner.cta || t('dash.subscribeNow')}</Link>
           </div>
         )}
         <main className="dash__content"><Outlet /></main>

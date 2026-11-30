@@ -58,7 +58,7 @@ export default {
   dash: {
     overview: 'Overview', designer: 'Card designer', offers: 'Offers', customers: 'Customers', qr: 'QR codes', billing: 'Subscription', settings: 'Settings', admin: 'Platform admin',
     viewCard: 'View my card',
-    trialBanner: 'Free trial: {days} days left.', trialEnded: 'Your trial has ended — customers can’t collect stamps until you subscribe.',
+    trialBanner: 'Free trial: {days} days left.', pastDueBanner: 'Your last payment failed. Stripe will try again — please update your card to keep your cards running.', fixPayment: 'Update payment', trialEnded: 'Your trial has ended — customers can’t collect stamps until you subscribe.',
     inactiveBanner: 'Your subscription is not active — customers can’t collect stamps right now.', subscribeNow: 'Subscribe — €20/month',
     hello: 'Hello, {name}', helloSub: 'Here’s how your loyalty card is doing.',
     statCustomers: 'Customers', statActive: 'Active last 30 days', statStamps: 'Stamps last 30 days', statRewards: 'Rewards given (30 days)',
@@ -132,7 +132,7 @@ export default {
   billing: {
     title: 'Subscription', sub: 'One plan, everything included.',
     status: 'Status', statuses: { trialing: 'Free trial', active: 'Active', past_due: 'Payment problem', canceled: 'Cancelled', inactive: 'Not active' },
-    trialEnds: 'Trial ends on {date}', renews: 'Renews on {date}', cancelsOn: 'Ends on {date}',
+    trialEnds: 'Trial ends on {date}', firstCharge: 'Payment method saved. First €20 on {date}, then every month automatically.', pastDue: 'Payment failed, Stripe is retrying. Update your payment method.', trialHint: 'Subscribe now and you keep your free days: the first €20 is only charged when the trial ends.', auto: 'Billed automatically every month. Cancel anytime.', renews: 'Renews on {date}', cancelsOn: 'Ends on {date}',
     subscribe: 'Subscribe — €20/month', manage: 'Manage billing & invoices', cancelDemo: 'Cancel (demo)',
     methods: 'Bancontact, Visa, Mastercard and SEPA direct debit accepted. Invoices with your VAT number are sent automatically.',
     demoNote: 'Stripe is not connected yet, so this runs in demo mode: subscribing activates instantly and nothing is charged.',

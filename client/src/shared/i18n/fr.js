@@ -58,7 +58,7 @@ export default {
   dash: {
     overview: 'Aperçu', designer: 'Éditeur de carte', offers: 'Offres', customers: 'Clients', qr: 'QR codes', billing: 'Abonnement', settings: 'Paramètres', admin: 'Admin plateforme',
     viewCard: 'Voir ma carte',
-    trialBanner: 'Essai gratuit : encore {days} jours.', trialEnded: 'Votre essai est terminé — les clients ne peuvent plus collecter de tampons tant que vous n’êtes pas abonné.',
+    trialBanner: 'Essai gratuit : encore {days} jours.', pastDueBanner: 'Votre dernier paiement a échoué. Stripe va réessayer — mettez à jour votre moyen de paiement pour que vos cartes continuent de fonctionner.', fixPayment: 'Mettre à jour le paiement', trialEnded: 'Votre essai est terminé — les clients ne peuvent plus collecter de tampons tant que vous n’êtes pas abonné.',
     inactiveBanner: 'Votre abonnement n’est pas actif — les clients ne peuvent pas collecter de tampons.', subscribeNow: 'S’abonner — 20 €/mois',
     hello: 'Bonjour, {name}', helloSub: 'Voici comment se porte votre carte de fidélité.',
     statCustomers: 'Clients', statActive: 'Actifs sur 30 jours', statStamps: 'Tampons sur 30 jours', statRewards: 'Récompenses (30 jours)',
@@ -132,7 +132,7 @@ export default {
   billing: {
     title: 'Abonnement', sub: 'Une formule, tout compris.',
     status: 'Statut', statuses: { trialing: 'Essai gratuit', active: 'Actif', past_due: 'Problème de paiement', canceled: 'Résilié', inactive: 'Inactif' },
-    trialEnds: 'L’essai se termine le {date}', renews: 'Renouvellement le {date}', cancelsOn: 'Se termine le {date}',
+    trialEnds: 'L’essai se termine le {date}', firstCharge: 'Moyen de paiement enregistré. Premier prélèvement de 20 € le {date}, puis chaque mois automatiquement.', pastDue: 'Paiement échoué, Stripe réessaie. Mettez à jour votre moyen de paiement.', trialHint: 'Abonnez-vous maintenant et gardez vos jours gratuits : les premiers 20 € ne sont prélevés qu’à la fin de l’essai.', auto: 'Facturé automatiquement chaque mois. Résiliable à tout moment.', renews: 'Renouvellement le {date}', cancelsOn: 'Se termine le {date}',
     subscribe: 'S’abonner — 20 €/mois', manage: 'Gérer la facturation et les factures', cancelDemo: 'Résilier (démo)',
     methods: 'Bancontact, Visa, Mastercard et domiciliation SEPA acceptés. Les factures avec votre numéro de TVA sont envoyées automatiquement.',
     demoNote: 'Stripe n’est pas encore connecté : c’est le mode démo. L’abonnement s’active immédiatement et rien n’est facturé.',

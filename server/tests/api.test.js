@@ -7,6 +7,7 @@ import { createFileStore } from '../src/shared/db/fileStore.js';
 import { initDb, db } from '../src/shared/db/index.js';
 import { createApp } from '../src/app.js';
 import { counterToken } from '../src/shared/qrToken.js';
+import { subscriptionActive } from '../src/shared/loyalty.js';
 
 let base, server, cookie = '';
 const call = async (method, url, body, headers = {}) => {
@@ -205,4 +206,54 @@ test('two cards: small and big orders each collect on their own card', async () 
   const ms = await db.memberships.findOne({ merchantId: m._id });
   r = await call('POST', `/api/merchant/customers/${ms._id}/stamp`, { tier: 'big' });
   assert.equal(r.body.membership.bigStamps, 2);
+});
+
+test('Stripe webhook keeps the monthly subscription in sync (trial, paid, failed, cancelled)', async () => {
+  const { config } = await import('../src/config.js');
+  const { default: Stripe } = await import('stripe');
+  const saved = { ...config.stripe };
+  config.stripe.secretKey = 'sk_test_dummy';
+  config.stripe.webhookSecret = 'whsec_test_secret';
+  try {
+    cookie = '';
+    let r = await call('POST', '/api/auth/signup', { businessName: 'Stripe Shop', email: 'stripe@test.be', password: 'longpassword', acceptTerms: true });
+    const id = (await db.merchants.findOne({ email: 'stripe@test.be' }))._id;
+    const send = (type, object) => {
+      const payload = JSON.stringify({ id: `evt_${type}`, object: 'event', type, data: { object } });
+      const header = Stripe.webhooks.generateTestHeaderString({ payload, secret: config.stripe.webhookSecret });
+      return fetch(`${base}/api/billing/webhook`, { method: 'POST', headers: { 'content-type': 'application/json', 'stripe-signature': header }, body: payload });
+    };
+    const sub = (status, extra = {}) => ({ id: 'sub_1', object: 'subscription', customer: 'cus_1', status, metadata: { merchantId: id }, cancel_at_period_end: false,
+      items: { data: [{ current_period_end: 1893456000 }] }, trial_end: null, ...extra });
+
+    // A forged call without a valid signature is refused
+    r = await fetch(`${base}/api/billing/webhook`, { method: 'POST', headers: { 'content-type': 'application/json', 'stripe-signature': 't=1,v1=bad' }, body: '{}' });
+    assert.equal(r.status, 400);
+
+    // Checkout done during the trial: card saved, first charge at trial end
+    assert.equal((await send('customer.subscription.created', sub('trialing', { trial_end: 1893000000 }))).status, 200);
+    let m = await db.merchants.findOne({ _id: id });
+    assert.equal(m.subscription.status, 'trialing');
+    assert.equal(m.subscription.stripeSubscriptionId, 'sub_1');
+    assert.equal(m.subscription.stripeCustomerId, 'cus_1');
+    assert.equal(m.subscription.currentPeriodEnd, new Date(1893456000 * 1000).toISOString()); // period read from the item
+
+    // Monthly charge succeeded -> active; failed -> past_due (cards keep working while Stripe retries)
+    await send('customer.subscription.updated', sub('active'));
+    assert.equal((await db.merchants.findOne({ _id: id })).subscription.status, 'active');
+    await send('customer.subscription.updated', sub('past_due'));
+    m = await db.merchants.findOne({ _id: id });
+    assert.equal(m.subscription.status, 'past_due');
+    assert.equal(subscriptionActive(m), true);
+
+    // Stripe gave up on retries / business cancelled -> paused
+    await send('customer.subscription.updated', sub('unpaid'));
+    assert.equal(subscriptionActive(await db.merchants.findOne({ _id: id })), false);
+    await send('customer.subscription.deleted', sub('canceled'));
+    m = await db.merchants.findOne({ _id: id });
+    assert.equal(m.subscription.status, 'canceled');
+    assert.equal(subscriptionActive(m), false);
+  } finally {
+    Object.assign(config.stripe, saved);
+  }
 });

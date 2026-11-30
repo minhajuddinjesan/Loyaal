@@ -5,27 +5,47 @@ After changing `server/.env`, restart the server; the console shows which parts 
 
 ---
 
-## 1. Stripe — the €20/month subscription
+## 1. Stripe — the €20/month subscription (charged automatically every month)
 
-Stripe handles cards, **Bancontact** and **SEPA direct debit**, sends invoices and lets merchants cancel themselves.
+Each business saves a payment method once (card, **Bancontact** or **SEPA direct debit**). Stripe then
+charges €20 **automatically every month** and pays the money out to **your** bank account. Stripe also
+sends the invoices, retries failed payments, and lets businesses update their card or cancel themselves.
 
-1. Create an account at https://dashboard.stripe.com and activate it with your company details (KBO number, IBAN).
-2. **Developers → API keys** → copy the *Secret key* into `STRIPE_SECRET_KEY`.
-   Start with the **test** key (`sk_test_…`): test card `4242 4242 4242 4242`, any future date, any CVC.
-3. **Settings → Payment methods**: turn on Bancontact and SEPA Direct Debit.
-4. **Webhooks** (Developers → Webhooks → Add endpoint):
+### What to put in `server\.env`
+
+| Setting | Where to find it |
+|---|---|
+| `STRIPE_SECRET_KEY=sk_test_…` | Stripe Dashboard → **Developers → API keys** → *Secret key* (start with **test mode**, switch to the `sk_live_…` key at launch) |
+| `STRIPE_PRICE_ID=price_…` | **Product catalogue → + Add product**: name "Loyaal", price **€20.00**, **Recurring**, **Monthly** → open the price and copy its ID. (Optional: if empty, the app makes the €20/month price itself, but a product of your own looks nicer on invoices.) |
+| `STRIPE_WEBHOOK_SECRET=whsec_…` | **Developers → Webhooks → + Add endpoint** (see below) → *Signing secret* |
+| `STRIPE_AUTOMATIC_TAX=true` | Only after turning on **Stripe Tax** for Belgium (adds 21% VAT on top of €20) |
+| `PUBLIC_URL=https://your-domain` | Your website address, so Stripe can send businesses back to the dashboard after paying |
+
+Restart the server after editing `.env`. The console then says `Stripe: on`.
+
+### One-time settings in the Stripe Dashboard
+
+1. Create an account at https://dashboard.stripe.com and **activate** it with your company details (KBO number, IBAN where payouts go).
+2. **Settings → Payments → Payment methods**: turn on **Cards**, **Bancontact** and **SEPA Direct Debit**. (Bancontact payments are saved as SEPA direct debit for the next months — Stripe does this automatically.)
+3. **Webhook** — Developers → Webhooks → Add endpoint:
    - URL: `https://YOUR-DOMAIN/api/billing/webhook`
-   - Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`
-   - Copy the *Signing secret* (`whsec_…`) into `STRIPE_WEBHOOK_SECRET`.
-   - Testing on your PC: install the Stripe CLI and run `stripe listen --forward-to localhost:4000/api/billing/webhook`; it prints the `whsec_…` to use.
-5. **Settings → Billing → Customer portal**: enable it (lets merchants update their card, download invoices, cancel).
-6. Optional: create a Product "Loyaal" with a €20/month Price and put its id (`price_…`) in `STRIPE_PRICE_ID`. Otherwise the app creates the €20 price automatically.
-7. VAT: €20 is shown *excluding* 21% VAT. Turn on **Stripe Tax** for Belgium and set `STRIPE_AUTOMATIC_TAX=true` to add VAT on top. Merchants can enter their VAT number at checkout (reverse charge for other EU countries is handled by Stripe Tax).
+   - Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`
+   - Copy the *Signing secret* into `STRIPE_WEBHOOK_SECRET`.
+   - **Testing on your PC:** install the Stripe CLI and run `stripe listen --forward-to localhost:4000/api/billing/webhook`. It prints a `whsec_…` secret to use while testing.
+4. **Settings → Billing → Customer portal**: click *Activate*, and allow **update payment method**, **view invoices** and **cancel subscription**.
+5. **Settings → Billing → Subscriptions and emails → Manage failed payments**: turn on **Smart Retries**, and choose what happens after all retries fail: *cancel the subscription* (recommended) or *mark as unpaid*. Either way the business's cards pause automatically.
+6. **Settings → Billing → Subscriptions and emails → Customer emails**: turn on emails for failed payments and expiring cards, so businesses fix their card themselves.
 
-How it behaves:
-- New merchants get `TRIAL_DAYS` free (default 14). If they subscribe during the trial, the remaining trial days are kept.
-- When the trial ends or the subscription is cancelled/unpaid, the card shows "temporarily paused" to customers. Stamps and customers are kept; everything works again as soon as they pay.
-- A failed payment ("past due") keeps cards working while Stripe retries.
+### How it behaves
+
+- New businesses get `TRIAL_DAYS` free (default 14), no card needed to start.
+- When they click **Subscribe**, Stripe Checkout saves their payment method. If trial days are left, they keep them: the first €20 is charged when the trial ends, then every month automatically.
+- Payment succeeded → account stays active (shown in the developer admin as *Payment received*).
+- Payment failed → status *Payment problem*: the cards keep working while Stripe retries, and the business sees a red banner with an "Update payment" button.
+- All retries failed, or the business cancelled → the card shows "temporarily paused" to customers. Stamps and customers are kept, and everything works again as soon as they pay.
+- A business can never end up with two subscriptions: once subscribed, the button opens the Stripe portal instead.
+
+Test card: `4242 4242 4242 4242`, any future date, any CVC. Card that fails: `4000 0000 0000 0341`.
 
 ---
 

@@ -26,5 +26,7 @@ export function subscriptionInfo(merchant) {
   const s = merchant?.subscription || {};
   const daysLeft = s.trialEndsAt ? Math.max(0, Math.ceil((new Date(s.trialEndsAt) - Date.now()) / 86400_000)) : 0;
   const live = s.status === 'active' || s.status === 'past_due' || (s.status === 'trialing' && daysLeft > 0);
-  return { ...s, daysLeft, live };
+  // Payment method saved on a Stripe subscription (or demo): Stripe charges automatically each month
+  const subscribed = (!!s.stripeSubscriptionId || !!s.demo) && ['active', 'trialing', 'past_due'].includes(s.status);
+  return { ...s, daysLeft, live, subscribed };
 }

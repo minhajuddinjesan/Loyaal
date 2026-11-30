@@ -58,7 +58,7 @@ export default {
   dash: {
     overview: 'Overzicht', designer: 'Kaartontwerper', offers: 'Acties', customers: 'Klanten', qr: 'QR-codes', billing: 'Abonnement', settings: 'Instellingen', admin: 'Platformbeheer',
     viewCard: 'Bekijk mijn kaart',
-    trialBanner: 'Gratis proefperiode: nog {days} dagen.', trialEnded: 'Je proefperiode is voorbij — klanten kunnen geen stempels sparen tot je abonneert.',
+    trialBanner: 'Gratis proefperiode: nog {days} dagen.', pastDueBanner: 'Je laatste betaling is mislukt. Stripe probeert opnieuw — werk je betaalmethode bij zodat je kaarten blijven werken.', fixPayment: 'Betaling bijwerken', trialEnded: 'Je proefperiode is voorbij — klanten kunnen geen stempels sparen tot je abonneert.',
     inactiveBanner: 'Je abonnement is niet actief — klanten kunnen nu geen stempels sparen.', subscribeNow: 'Abonneren — €20/maand',
     hello: 'Hallo, {name}', helloSub: 'Zo doet je klantenkaart het.',
     statCustomers: 'Klanten', statActive: 'Actief laatste 30 dagen', statStamps: 'Stempels laatste 30 dagen', statRewards: 'Beloningen (30 dagen)',
@@ -132,7 +132,7 @@ export default {
   billing: {
     title: 'Abonnement', sub: 'Eén formule, alles inbegrepen.',
     status: 'Status', statuses: { trialing: 'Gratis proefperiode', active: 'Actief', past_due: 'Betalingsprobleem', canceled: 'Opgezegd', inactive: 'Niet actief' },
-    trialEnds: 'Proefperiode eindigt op {date}', renews: 'Verlengt op {date}', cancelsOn: 'Eindigt op {date}',
+    trialEnds: 'Proefperiode eindigt op {date}', firstCharge: 'Betaalmethode opgeslagen. Eerste €20 op {date}, daarna elke maand automatisch.', pastDue: 'Betaling mislukt, Stripe probeert opnieuw. Werk je betaalmethode bij.', trialHint: 'Abonneer nu en je houdt je gratis dagen: de eerste €20 wordt pas afgeschreven als je proefperiode eindigt.', auto: 'Elke maand automatisch gefactureerd. Altijd opzegbaar.', renews: 'Verlengt op {date}', cancelsOn: 'Eindigt op {date}',
     subscribe: 'Abonneren — €20/maand', manage: 'Facturatie & facturen beheren', cancelDemo: 'Opzeggen (demo)',
     methods: 'Bancontact, Visa, Mastercard en SEPA-domiciliëring aanvaard. Facturen met je btw-nummer worden automatisch verstuurd.',
     demoNote: 'Stripe is nog niet gekoppeld, dus dit draait in demomodus: abonneren activeert meteen en er wordt niets aangerekend.',
