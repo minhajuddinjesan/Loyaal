@@ -5,6 +5,7 @@ import { useSession } from '../../shared/lib/session.jsx';
 import { api, errorText } from '../../shared/lib/api.js';
 import { Drawer, Spinner, useToast } from '../../shared/components/ui.jsx';
 import LoyaltyCard from '../../shared/components/LoyaltyCard.jsx';
+import { TIERS, hasBigCard, tierProgram, tierStamps, tierRule } from '../../shared/lib/tiers.js';
 
 function CustomerDrawer({ id, onClose, onChange }) {
   const { t, fmtDate } = useI18n();
@@ -14,10 +15,10 @@ function CustomerDrawer({ id, onClose, onChange }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => { setC(null); if (id) api(`/merchant/customers/${id}`).then((d) => setC(d.customer)); }, [id]);
 
-  const act = async (path) => {
+  const act = async (path, tier) => {
     setBusy(true);
     try {
-      const { membership } = await api(`/merchant/customers/${id}/${path}`, { method: 'POST' });
+      const { membership } = await api(`/merchant/customers/${id}/${path}`, { method: 'POST', body: { tier } });
       setC((cur) => ({ ...cur, ...membership }));
       onChange();
     } catch (err) { toast(errorText(t, err), 'error'); } finally { setBusy(false); }
@@ -37,15 +38,24 @@ function CustomerDrawer({ id, onClose, onChange }) {
             <span className="avatar avatar--lg">{(c.name || '?').slice(0, 1)}</span>
             <div><h2>{c.name || '—'}</h2><small className="muted">{t('customers.joined')}: {fmtDate(c.createdAt)}</small></div>
           </header>
-          <LoyaltyCard businessName={merchant.businessName} program={p} stamps={c.stamps} compact labels={{ reward: t('common.reward'), ready: t('customers.ready') }} />
-          <div className="cdrawer__actions">
-            <button className="btn btn--soft" onClick={() => act('stamp')} disabled={busy}><Plus size={16} /> {t('customers.addStamp')}</button>
-            <button className="btn btn--primary" onClick={() => act('redeem')} disabled={busy || c.stamps < p.stampsRequired}><Gift size={16} /> {t('customers.redeem')}</button>
-          </div>
+          {TIERS(p).map((k) => {
+            const tp = tierProgram(p, k);
+            const s = tierStamps(c, k);
+            return (
+              <div className="cdrawer__tier" key={k}>
+                {hasBigCard(p) && <div className="cdrawer__tierhead"><b>{tp.name}</b><small className="muted">{tierRule(t, p, k)}</small></div>}
+                <LoyaltyCard businessName={merchant.businessName} program={tp} stamps={s} compact labels={{ reward: t('common.reward'), ready: t('customers.ready') }} />
+                <div className="cdrawer__actions">
+                  <button className="btn btn--soft" onClick={() => act('stamp', k)} disabled={busy}><Plus size={16} /> {t('customers.addStamp')}</button>
+                  <button className="btn btn--primary" onClick={() => act('redeem', k)} disabled={busy || s < tp.stampsRequired}><Gift size={16} /> {t('customers.redeem')}</button>
+                </div>
+              </div>
+            );
+          })}
           <div className="kv">
             <div><span>{t('customers.visits')}</span><b>{c.visits}</b></div>
-            <div><span>{t('customers.rewards')}</span><b>{c.rewardsRedeemed}</b></div>
-            <div><span>{t('customers.totalStamps')}</span><b>{c.totalStamps}</b></div>
+            <div><span>{t('customers.rewards')}</span><b>{c.rewardsRedeemed + (c.bigRewardsRedeemed || 0)}</b></div>
+            <div><span>{t('customers.totalStamps')}</span><b>{c.totalStamps + (c.bigTotalStamps || 0)}</b></div>
             <div><span>{t('customers.lastVisit')}</span><b>{c.lastStampAt ? fmtDate(c.lastStampAt) : t('customers.never')}</b></div>
           </div>
           {(c.email || c.phone) && (
@@ -62,7 +72,7 @@ function CustomerDrawer({ id, onClose, onChange }) {
               <li key={i} className={`timeline__item timeline__item--${h.type}`}>
                 <span className="timeline__dot" />
                 <div>
-                  <b>{h.type === 'redeem' ? `${t('customers.histRedeem')} · ${h.reward}` : (h.amount === 1 ? t('customers.histStamp', { n: 1 }) : t('customers.histStamps', { n: h.amount }))}</b>
+                  <b>{h.type === 'redeem' ? `${t('customers.histRedeem')} · ${h.reward}` : (h.amount === 1 ? t('customers.histStamp', { n: 1 }) : t('customers.histStamps', { n: h.amount }))}{hasBigCard(p) && h.type === 'stamp' ? ` · ${tierProgram(p, h.tier === 'big' ? 'big' : 'main').name}` : ''}</b>
                   <small>{fmtDate(h.at, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}{h.offer ? ` · ${h.offer}` : ''}{h.staff ? ` · ${t('customers.viaStaff')}` : ''}</small>
                 </div>
               </li>
@@ -94,12 +104,12 @@ export default function Customers() {
     const month = new Date(Date.now() - 30 * 86400_000).toISOString();
     return rows
       .filter((r) => !needle || [r.name, r.email, r.phone].some((v) => v?.toLowerCase().includes(needle)))
-      .filter((r) => filter === 'all' || (filter === 'ready' ? r.stamps >= p.stampsRequired : (r.lastStampAt || r.createdAt) < month))
+      .filter((r) => filter === 'all' || (filter === 'ready' ? TIERS(p).some((k) => tierStamps(r, k) >= tierProgram(p, k).stampsRequired) : (r.lastStampAt || r.createdAt) < month))
       .sort((a, b) => {
         const av = a[sort.key] ?? '', bv = b[sort.key] ?? '';
         return (av > bv ? 1 : av < bv ? -1 : 0) * sort.dir;
       });
-  }, [rows, q, filter, sort, p.stampsRequired]);
+  }, [rows, q, filter, sort, p]);
 
   const th = (key, label) => (
     <th onClick={() => setSort((s) => ({ key, dir: s.key === key ? -s.dir : -1 }))} className={sort.key === key ? 'is-sorted' : ''}>
@@ -135,12 +145,21 @@ export default function Customers() {
                   <tr key={r._id} onClick={() => setOpen(r._id)}>
                     <td><div className="who"><span className="avatar">{(r.name || '?').slice(0, 1)}</span><div><b>{r.name || '—'}</b><small>{r.email || r.phone}</small></div></div></td>
                     <td>
-                      {r.stamps >= p.stampsRequired ? <span className="chip chip--ready"><Gift size={13} /> {t('customers.ready')}</span> : (
-                        <div className="progress-cell"><div className="mini-progress"><span style={{ width: `${(r.stamps / p.stampsRequired) * 100}%` }} /></div><small>{r.stamps}/{p.stampsRequired}</small></div>
-                      )}
+                      {TIERS(p).map((k) => {
+                        const tp = tierProgram(p, k);
+                        const s = tierStamps(r, k);
+                        return (
+                          <div key={k} className="progress-cell" title={tp.name}>
+                            {hasBigCard(p) && <span className="progress-cell__tier">{k === 'big' ? '€€' : '€'}</span>}
+                            {s >= tp.stampsRequired ? <span className="chip chip--ready"><Gift size={13} /> {t('customers.ready')}</span> : (
+                              <><div className="mini-progress"><span style={{ width: `${(s / tp.stampsRequired) * 100}%` }} /></div><small>{s}/{tp.stampsRequired}</small></>
+                            )}
+                          </div>
+                        );
+                      })}
                     </td>
                     <td>{r.visits}</td>
-                    <td>{r.rewardsRedeemed}</td>
+                    <td>{r.rewardsRedeemed + (r.bigRewardsRedeemed || 0)}</td>
                     <td>{r.lastStampAt ? fmtRelative(r.lastStampAt) : t('customers.never')}</td>
                     <td className="muted">{fmtDate(r.createdAt)}</td>
                   </tr>

@@ -50,6 +50,10 @@ export async function buildApplePass({ merchant, membership, customer }) {
   pass.type = 'storeCard';
   pass.primaryFields.push({ key: 'stamps', label: 'STAMPS', value: `${membership.stamps} / ${p.stampsRequired}` });
   pass.secondaryFields.push({ key: 'reward', label: 'REWARD', value: p.reward });
+  if (p.bigCard?.enabled) {
+    pass.primaryFields[0].label = p.name.toUpperCase().slice(0, 24);
+    pass.secondaryFields.unshift({ key: 'big', label: p.bigCard.name.toUpperCase().slice(0, 24), value: `${membership.bigStamps || 0} / ${p.bigCard.stampsRequired}` });
+  }
   pass.auxiliaryFields.push({ key: 'member', label: 'MEMBER', value: customer?.name || '' });
   pass.backFields.push(
     { key: 'how', label: 'How it works', value: `Scan the QR code at ${merchant.businessName} after each visit. After ${p.stampsRequired} stamps your reward is ready.` },
@@ -84,7 +88,9 @@ export function googleSaveUrl({ merchant, membership, customer }) {
     accountId: membership._id,
     accountName: customer?.name || 'Member',
     loyaltyPoints: { label: 'Stamps', balance: { string: `${membership.stamps} / ${p.stampsRequired}` } },
-    secondaryLoyaltyPoints: { label: 'Reward', balance: { string: p.reward } },
+    secondaryLoyaltyPoints: p.bigCard?.enabled
+      ? { label: p.bigCard.name, balance: { string: `${membership.bigStamps || 0} / ${p.bigCard.stampsRequired}` } }
+      : { label: 'Reward', balance: { string: p.reward } },
     barcode: { type: 'QR_CODE', value: `${cardUrl(merchant)}?m=${membership._id}` },
     linksModuleData: { uris: [{ uri: cardUrl(merchant), description: 'Open your card' }] },
   };

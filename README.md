@@ -50,13 +50,13 @@ No database setup is needed: data is saved in `server\data\db.json`. Use MongoDB
 
 **Merchant dashboard**
 - *Overview* — customers, active customers, stamps and rewards (30 days), stamps-per-day chart, recent customers, setup checklist.
-- *Card designer* — stamps needed (2–20), reward + details, welcome message, terms, logo upload, 3 layouts, colour palettes, 12 stamp icons, background pattern, live phone preview.
-- *Rules* — minimum time between stamps (anti-abuse), "only accept the rotating counter code", end date for the program.
-- *Offers* — time-limited promotions: double stamps, bonus stamps or an announcement, with start/end dates, pause/resume.
+- *Card designer* — stamps needed (2–20), reward + details, welcome message, terms, logo upload, 3 layouts, colour palettes, 12 stamp icons, background pattern, live phone preview. Optional **second card for bigger orders** (e.g. card 1: 10 stamps for orders under €20, card 2: 5 stamps for €20 or more) — each business names both cards and sets the amount.
+- *Rules* — minimum time between stamps (anti-abuse), optional stamp hours (e.g. only 11:00–22:00), "only accept the rotating counter code", end date for the program.
+- *Offers* — time-limited promotions: double stamps, bonus stamps, an announcement or an animated student offer, with start/end dates, pause/resume.
 - *Customers* — searchable list (visits, card progress, rewards, last visit), filters (reward ready / not seen in 30 days), detail drawer with full history, add a stamp or give a reward manually, delete a customer, CSV export.
-- *QR codes* — counter screen (QR that changes every 30 s, for a tablet at the till) and a printable poster in the card's colours. Staff PIN management.
+- *QR codes* — counter screen (QR that changes every 30 s, for a tablet at the till) and a printable poster in the card's colours. With two cards, both show two QR codes (one per order size) and each scan stamps the matching card. Staff PIN management.
 - *Subscription* — Stripe Checkout + customer portal (invoices, cancel). Demo mode without Stripe.
-- *Settings* — business details, VAT number, password, download all data, delete account.
+- *Settings* — business details, "Order online" link and Google review link for the customer card, VAT number, password, download all data, delete account.
 
 **Developer admin backend** (`/admin`, its own login, separate from business accounts)
 - *Overview* — number of businesses, paying / trial / trial ended / cancelled, monthly revenue, customers, stamps and rewards across the platform, stamps-per-day chart, most active businesses, live activity feed.

@@ -121,6 +121,13 @@ export default {
     rotate: 'Réinitialiser les codes du comptoir', rotateD: 'Invalide tous les codes affichés jusqu’ici.',
     posterHeadline: 'Collectez un tampon', posterSub: 'Scannez avec l’appareil photo', posterReward: '{n} tampons = {reward}',
   },
+  tiers: {
+    mainRule: 'Commandes de moins de {amount}', bigRule: 'Commandes de {amount} ou plus', stampsN: '{n} tampons', addedTo: 'Ajouté à {card}',
+    defaultName: 'Carte grandes commandes', mainTitle: 'Carte 1 : petites commandes', bigTitle: 'Carte 2 : grandes commandes',
+    toggle: 'Deuxième carte pour les grandes commandes', toggleHint: 'Vos clients cumulent sur deux cartes : une pour les petites commandes, une pour les grandes. Votre écran de comptoir et vos affiches montrent alors deux QR codes, et chaque scan tamponne la bonne carte.',
+    amount: 'Grande commande à partir de', amountHint: 'Les commandes sous ce montant vont sur la carte 1, à partir de ce montant sur la carte 2.', rewardPh: 'p. ex. Un menu offert',
+    postersNote: 'Vous avez maintenant deux affiches : une pour les petites et une pour les grandes commandes. Placez-les côte à côte pour que le client scanne la bonne.',
+  },
   counter: { scan: 'Scannez pour votre tampon', refresh: 'Nouveau code dans {s} s', exit: 'Quitter', paused: 'Abonnement inactif — tampons en pause' },
   billing: {
     title: 'Abonnement', sub: 'Une formule, tout compris.',
@@ -140,7 +147,7 @@ export default {
   card: {
     stampsLeft: 'Encore {n} avant votre récompense', stampLeft: 'Encore 1 avant votre récompense', ready: 'Votre récompense est prête !',
     joinTitle: 'Rejoignez {name}', joinSub: 'Un tampon à chaque visite. {n} tampons = {reward}.',
-    yourName: 'Votre prénom', emailOpt: 'E-mail (facultatif)', emailHint: 'Pour récupérer votre carte sur un nouveau téléphone.',
+    yourName: 'Votre prénom', email: 'E-mail', emailHint: 'Pour récupérer votre carte sur un nouveau téléphone.',
     consent: 'J’accepte que {name} enregistre mon prénom et mes visites pour cette carte de fidélité. {privacy}',
     marketing: 'Recevoir les nouvelles et offres de {name}', joinCta: 'Rejoindre & obtenir mon tampon',
     stampAdded: 'Tampon obtenu !', stampsAdded: '{n} tampons obtenus !', offerApplied: '{offer} appliquée',
@@ -161,6 +168,7 @@ export default {
     account_suspended: 'Ce compte est suspendu. Veuillez contacter le support.',
     generic: 'Une erreur est survenue. Veuillez réessayer.', network: 'Impossible de joindre le serveur. Est-il lancé ?',
     bad_credentials: 'E-mail ou mot de passe incorrect.', email_taken: 'Un compte existe déjà avec cet e-mail.',
+    email_required: 'Veuillez saisir votre adresse e-mail.',
     email_invalid: 'Veuillez saisir une adresse e-mail valide.', invalid_url: 'Ce lien ne semble pas correct. Vérifiez qu’il commence par https://', password_short: 'Le mot de passe doit contenir au moins 8 caractères.',
     business_required: 'Veuillez saisir le nom de votre commerce.', terms_required: 'Veuillez accepter les conditions pour continuer.',
     consent_required: 'Cochez la case de consentement pour vous inscrire.', name_required: 'Veuillez saisir votre prénom.',

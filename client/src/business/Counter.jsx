@@ -7,6 +7,7 @@ import { useSession, subscriptionInfo } from '../shared/lib/session.jsx';
 import { api } from '../shared/lib/api.js';
 import { QrImage } from '../shared/components/ui.jsx';
 import StampIcon from '../shared/components/StampIcon.jsx';
+import { hasBigCard, tierProgram, tierRule } from '../shared/lib/tiers.js';
 
 export default function Counter() {
   const { t } = useI18n();
@@ -34,7 +35,13 @@ export default function Counter() {
     return () => { clearTimeout(timer); clearInterval(tick); wake?.release?.(); };
   }, []);
 
-  const url = code ? `${window.location.origin}/c/${code.slug}?t=${code.token}` : '';
+  const two = hasBigCard(p) && code?.big;
+  const link = (token) => `${window.location.origin}/c/${code.slug}?t=${token}`;
+  const ring = (
+    <svg className="counter__ring" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="2" y="2" width="96" height="96" rx="10" pathLength="100" style={{ strokeDashoffset: 100 - (left / 30) * 100 }} />
+    </svg>
+  );
   const full = () => document.documentElement.requestFullscreen?.().catch(() => {});
 
   return (
@@ -48,14 +55,30 @@ export default function Counter() {
         <h1>{merchant.businessName}</h1>
       </div>
       <h2 className="counter__title">{t('counter.scan')}</h2>
-      <div className="counter__qr">
-        {url ? <QrImage value={url} size={320} key={url} /> : <div style={{ width: 320, height: 320 }} />}
-        <svg className="counter__ring" viewBox="0 0 100 100" aria-hidden="true">
-          <rect x="2" y="2" width="96" height="96" rx="10" pathLength="100" style={{ strokeDashoffset: 100 - (left / 30) * 100 }} />
-        </svg>
-      </div>
+      {two ? (
+        <div className="counter__pair">
+          {[['main', code.token], ['big', code.big.token]].map(([k, token]) => {
+            const tp = tierProgram(p, k);
+            return (
+              <div className="counter__tier" key={k}>
+                <span className="counter__rule">{tierRule(t, p, k)}</span>
+                <div className="counter__qr counter__qr--sm"><QrImage value={link(token)} size={250} key={token} />{ring}</div>
+                <b className="counter__tiername">{tp.name}</b>
+                <p className="counter__reward">{t('qr.posterReward', { n: tp.stampsRequired, reward: tp.reward })}</p>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <>
+          <div className="counter__qr">
+            {code ? <QrImage value={link(code.token)} size={320} key={code.token} /> : <div style={{ width: 320, height: 320 }} />}
+            {ring}
+          </div>
+        </>
+      )}
       <p className="counter__refresh">{t('counter.refresh', { s: left })}</p>
-      <p className="counter__reward">{t('qr.posterReward', { n: p.stampsRequired, reward: p.reward })}</p>
+      {!two && <p className="counter__reward">{t('qr.posterReward', { n: p.stampsRequired, reward: p.reward })}</p>}
       {!live && <p className="counter__paused"><PauseCircle size={18} /> {t('counter.paused')}</p>}
     </div>
   );

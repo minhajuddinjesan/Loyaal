@@ -5,6 +5,7 @@ import { useSession } from '../../shared/lib/session.jsx';
 import { api, errorText } from '../../shared/lib/api.js';
 import { QrImage, Field, useToast } from '../../shared/components/ui.jsx';
 import StampIcon from '../../shared/components/StampIcon.jsx';
+import { TIERS, hasBigCard, tierProgram, tierRule } from '../../shared/lib/tiers.js';
 
 export default function QrCodes() {
   const { t } = useI18n();
@@ -24,11 +25,15 @@ export default function QrCodes() {
     const { merchant: m } = await api('/merchant/rotate-qr-secret', { method: 'POST' });
     setMerchant(m); toast(t('common.saved'));
   };
+  const two = hasBigCard(p);
+  const posterFor = (k) => (k === 'big' ? `${posterUrl}&k=big` : posterUrl);
   const downloadQr = async () => {
     const QR = await import('qrcode');
-    const url = await QR.toDataURL(posterUrl, { width: 1200, margin: 2 });
-    const a = document.createElement('a');
-    a.href = url; a.download = `${merchant.slug}-qr.png`; a.click();
+    for (const k of TIERS(p)) {
+      const url = await QR.toDataURL(posterFor(k), { width: 1200, margin: 2 });
+      const a = document.createElement('a');
+      a.href = url; a.download = `${merchant.slug}-qr${k === 'big' ? '-big-orders' : ''}.png`; a.click();
+    }
   };
   const copy = async () => { await navigator.clipboard.writeText(cardUrl); toast(t('common.copied')); };
 
@@ -71,15 +76,24 @@ export default function QrCodes() {
             {p.requireCounterCode && <p className="note"><Info size={16} /> {t('qr.posterOff')}</p>}
           </div>
 
-          <div className="poster" style={{ '--bg': p.colors.bg, '--accent': p.colors.accent, '--fg': p.colors.text }}>
-            <div className="poster__top">
-              {p.logo ? <img src={p.logo} alt="" className="poster__logo" /> : <div className="poster__icon"><StampIcon name={p.icon} size={30} /></div>}
-              <strong>{merchant.businessName}</strong>
-            </div>
-            <h2 className="poster__headline">{t('qr.posterHeadline')}</h2>
-            <div className="poster__qr"><QrImage value={posterUrl} size={220} /></div>
-            <p className="poster__sub">{t('qr.posterSub')}</p>
-            <div className="poster__reward">{t('qr.posterReward', { n: p.stampsRequired, reward: p.reward })}</div>
+          {two && <p className="note no-print"><Info size={16} /> {t('tiers.postersNote')}</p>}
+          <div className={two ? 'poster-pair' : ''}>
+            {TIERS(p).map((k) => {
+              const tp = tierProgram(p, k);
+              return (
+                <div className="poster" key={k} style={{ '--bg': p.colors.bg, '--accent': p.colors.accent, '--fg': p.colors.text }}>
+                  <div className="poster__top">
+                    {p.logo ? <img src={p.logo} alt="" className="poster__logo" /> : <div className="poster__icon"><StampIcon name={p.icon} size={30} /></div>}
+                    <strong>{merchant.businessName}</strong>
+                  </div>
+                  {two && <div className="poster__rule">{tierRule(t, p, k)}</div>}
+                  <h2 className="poster__headline">{two ? tp.name : t('qr.posterHeadline')}</h2>
+                  <div className="poster__qr"><QrImage value={posterFor(k)} size={two ? 180 : 220} /></div>
+                  <p className="poster__sub">{t('qr.posterSub')}</p>
+                  <div className="poster__reward">{t('qr.posterReward', { n: tp.stampsRequired, reward: tp.reward })}</div>
+                </div>
+              );
+            })}
           </div>
 
           <div className="row-actions no-print">

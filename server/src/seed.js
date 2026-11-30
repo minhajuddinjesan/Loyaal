@@ -21,7 +21,8 @@ const SHOPS = [
   {
     email: DEMO.email, businessName: 'Café Mokka', city: 'Antwerpen', category: 'cafe', language: 'en', customers: 22, ageDays: 45,
     subscription: () => ({ status: 'trialing', trialEndsAt: new Date(Date.now() + 14 * DAY).toISOString() }),
-    program: { name: 'Mokka Coffee Club', reward: 'Free cappuccino', rewardDetails: 'Any size, any milk. One reward per visit.', stampsRequired: 8, colors: { bg: '#3b2318', accent: '#f3b562', text: '#fff7ee' }, icon: 'coffee', layout: 'classic', pattern: 'dots', welcome: 'Welkom! Every coffee earns a stamp — the 8th one is on us.', cooldownHours: 2 },
+    program: { name: 'Mokka Coffee Club', reward: 'Free cappuccino', rewardDetails: 'Any size, any milk. One reward per visit.', stampsRequired: 8, colors: { bg: '#3b2318', accent: '#f3b562', text: '#fff7ee' }, icon: 'coffee', layout: 'classic', pattern: 'dots', welcome: 'Welkom! Every coffee earns a stamp — the 8th one is on us.', cooldownHours: 2,
+      bigCard: { enabled: true, name: 'Lunch Club', stampsRequired: 5, reward: 'Free lunch menu', rewardDetails: 'Any sandwich + drink.', minAmount: 20 } },
     offers: () => [{ id: newId(), title: 'Double stamp weekend', description: 'Every visit counts twice until Sunday.', type: 'double', bonusStamps: 0, startsOn: isoDay(0), endsOn: isoDay(10), active: true, createdAt: new Date().toISOString() },
       { id: newId(), title: 'Student deal', description: 'Show your student card at the counter for 15% off every drink.', type: 'student', bonusStamps: 0, badge: '-15%', startsOn: isoDay(0), endsOn: '', active: true, createdAt: new Date().toISOString() }],
     links: { orderUrl: 'https://www.antwerpfrenchtacos.be/', reviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJdemo-loyaal-cafe-mokka' },
@@ -71,16 +72,18 @@ async function seedShop(shop) {
     let t = joined.getTime();
     const loyalty = rand();
     while (t < Date.now()) {
-      const res = addStamp(ms, merchant, { at: new Date(t) });
+      const tier = merchant.program.bigCard?.enabled && rand() > 0.65 ? 'big' : 'main';
+      const res = addStamp(ms, merchant, { at: new Date(t), tier });
       if (res.ok) {
         ms = res.membership;
-        await logActivity('stamp', { merchant, customer, at: new Date(t), meta: { added: res.added, stamps: ms.stamps, via: rand() > 0.4 ? 'counter' : 'poster' } });
+        await logActivity('stamp', { merchant, customer, at: new Date(t), meta: { added: res.added, stamps: ms[tier === 'big' ? 'bigStamps' : 'stamps'], tier, via: rand() > 0.4 ? 'counter' : 'poster' } });
       }
-      if (ms.stamps >= merchant.program.stampsRequired && rand() > 0.3) {
-        const red = redeemReward(ms, merchant, { at: new Date(t + 3600_000) });
+      const need = tier === 'big' ? merchant.program.bigCard.stampsRequired : merchant.program.stampsRequired;
+      if (ms[tier === 'big' ? 'bigStamps' : 'stamps'] >= need && rand() > 0.3) {
+        const red = redeemReward(ms, merchant, { at: new Date(t + 3600_000), tier });
         if (red.ok) {
           ms = red.membership;
-          await logActivity('reward_redeemed', { merchant, customer, at: new Date(t + 3600_000), meta: { reward: merchant.program.reward } });
+          await logActivity('reward_redeemed', { merchant, customer, at: new Date(t + 3600_000), meta: { reward: red.reward, tier } });
         }
       }
       if (rand() > 0.93) await logActivity('stamp_blocked', { merchant, customer, at: new Date(t + 600_000), meta: { reason: 'cooldown', via: 'poster' } });

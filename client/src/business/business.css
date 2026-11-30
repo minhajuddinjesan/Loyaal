@@ -248,3 +248,30 @@
 .danger-zone { border: 1px solid #fecaca; background: #fff5f5; border-radius: var(--r); padding: 16px; display: grid; gap: 8px; }
 .danger-zone h3 { margin: 0; color: #991b1b; }
 .danger-zone p { margin: 0; }
+
+/* Two cards (main + bigger orders) */
+.tier-head { display: flex; gap: 12px; align-items: center; }
+.tier-head > div { display: grid; }
+.tier-head small { color: var(--muted); font-size: .8rem; }
+.tier-head__n { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; background: var(--ink); color: #fff; }
+.tier-box { border: 1px dashed var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 14px; }
+.tier-box.is-on { border-style: solid; background: color-mix(in srgb, var(--coral) 4%, #fff); }
+.money-input { display: flex; align-items: center; gap: 8px; }
+.money-input span { font-weight: 700; color: var(--ink-2); }
+.money-input input { max-width: 140px; }
+.cdrawer__tier { display: grid; gap: 10px; }
+.cdrawer__tierhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.progress-cell + .progress-cell { margin-top: 6px; }
+.progress-cell__tier { font-size: .72rem; font-weight: 800; color: var(--muted); min-width: 18px; }
+.poster-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.poster__rule { background: rgba(255,255,255,.16); padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem; }
+.counter__pair { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(24px, 5vw, 64px); }
+.counter__tier { display: grid; justify-items: center; gap: 12px; }
+.counter__rule { font-size: clamp(1.1rem, 2.4vw, 1.5rem); font-weight: 800; background: rgba(255,255,255,.14); padding: 8px 18px; border-radius: 999px; }
+.counter__qr--sm img { width: min(250px, 70vw); }
+.counter__tiername { font-family: var(--display); font-size: 1.3rem; }
+@media print {
+  .poster-pair { display: block; }
+  .poster-pair .poster { break-after: page; }
+  .note { display: none; }
+}

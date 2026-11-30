@@ -10,9 +10,32 @@ import LoyaltyCard from '../shared/components/LoyaltyCard.jsx';
 import LangSwitch from '../shared/components/LangSwitch.jsx';
 import { Field, Modal, Spinner, useToast } from '../shared/components/ui.jsx';
 import { BRAND } from '../shared/components/Brand.jsx';
+import { hasBigCard, tierProgram, tierStamps, tierRule } from '../shared/lib/tiers.js';
 
 const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
 const isAndroid = () => /Android/i.test(navigator.userAgent);
+
+/** Pick which of the two cards to look at (only when the business has a second card). */
+function TierSwitch({ program, membership, tier, onTier }) {
+  const { t } = useI18n();
+  return (
+    <div className="ctiers" role="tablist">
+      {['main', 'big'].map((k) => {
+        const tp = tierProgram(program, k);
+        const s = tierStamps(membership, k);
+        const ready = membership && s >= tp.stampsRequired;
+        return (
+          <button key={k} type="button" role="tab" aria-selected={tier === k} className={`ctier ${tier === k ? 'is-on' : ''}`} onClick={() => onTier(k)}>
+            {tier === k && <motion.span layoutId="ctier-pill" className="ctier__pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+            <b>{tp.name}</b>
+            <small>{tierRule(t, program, k)}</small>
+            <span className="ctier__count">{ready ? <Gift size={13} /> : null}{membership ? `${s}/${tp.stampsRequired}` : t('tiers.stampsN', { n: tp.stampsRequired })}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function Progress({ program, stamps }) {
   const { t } = useI18n();
@@ -88,10 +111,13 @@ function CardLinks({ card }) {
 }
 
 /** The customer screen itself (also rendered inside the designer's phone preview). */
-export function CardView({ card, membership, animateStamp = -1, onClaim, wallet, preview = false, children }) {
+export function CardView({ card, membership, animateStamp = -1, onClaim, wallet, preview = false, activeTier = 'main', children }) {
   const { t, fmtDate } = useI18n();
-  const p = card.program;
-  const stamps = membership?.stamps ?? 0;
+  const two = hasBigCard(card.program);
+  const [tier, setTier] = useState(two ? activeTier : 'main');
+  useEffect(() => { setTier(two ? activeTier : 'main'); }, [activeTier, two]);
+  const p = tierProgram(card.program, tier);
+  const stamps = tierStamps(membership, tier);
   const ready = stamps >= p.stampsRequired;
   return (
     <div className="cview" style={{ '--brand': p.colors.bg, '--brand-accent': p.colors.accent, '--brand-fg': p.colors.text }}>
@@ -104,8 +130,10 @@ export function CardView({ card, membership, animateStamp = -1, onClaim, wallet,
       {card.paused && <div className="cnote cnote--warn"><PauseCircle size={18} /> {t('card.paused')}</div>}
       {card.expired && <div className="cnote cnote--warn"><AlertTriangle size={18} /> {t('card.expired')}</div>}
 
-      <motion.div initial={preview ? false : { rotateX: 25, y: 30, opacity: 0 }} animate={{ rotateX: 0, y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 16 }} className="cview__card">
-        <LoyaltyCard businessName={card.businessName} program={p} stamps={stamps} animateStamp={animateStamp} labels={{ reward: t('common.reward'), ready: t('customers.ready') }} />
+      {two && <TierSwitch program={card.program} membership={membership} tier={tier} onTier={setTier} />}
+
+      <motion.div key={tier} initial={preview ? false : { rotateX: 25, y: 30, opacity: 0 }} animate={{ rotateX: 0, y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 16 }} className="cview__card">
+        <LoyaltyCard businessName={card.businessName} program={p} stamps={stamps} animateStamp={tier === activeTier ? animateStamp : -1} labels={{ reward: t('common.reward'), ready: t('customers.ready') }} />
       </motion.div>
 
       {membership ? <Progress program={p} stamps={stamps} /> : <p className="cview__welcome">{p.welcome}</p>}
@@ -113,7 +141,7 @@ export function CardView({ card, membership, animateStamp = -1, onClaim, wallet,
       {children}
 
       {membership && ready && (
-        <motion.button className="btn btn--brand btn--lg btn--block cview__claim" onClick={onClaim} initial={{ scale: 0.9 }} animate={{ scale: [1, 1.04, 1] }} transition={{ repeat: Infinity, duration: 1.8 }}>
+        <motion.button className="btn btn--brand btn--lg btn--block cview__claim" onClick={() => onClaim(tier)} initial={{ scale: 0.9 }} animate={{ scale: [1, 1.04, 1] }} transition={{ repeat: Infinity, duration: 1.8 }}>
           <Gift size={20} /> {t('card.claim')}
         </motion.button>
       )}
@@ -139,8 +167,8 @@ export function CardView({ card, membership, animateStamp = -1, onClaim, wallet,
         <div className="csection">
           <div className="cstats">
             <span><b>{membership.visits}</b>{t('customers.visits')}</span>
-            <span><b>{membership.rewardsRedeemed}</b>{t('customers.rewards')}</span>
-            <span><b>{membership.totalStamps}</b>{t('common.stamps')}</span>
+            <span><b>{membership.rewardsRedeemed + (membership.bigRewardsRedeemed || 0)}</b>{t('customers.rewards')}</span>
+            <span><b>{membership.totalStamps + (membership.bigTotalStamps || 0)}</b>{t('common.stamps')}</span>
           </div>
           {membership.history?.length > 0 && (
             <details className="chistory">
@@ -148,7 +176,7 @@ export function CardView({ card, membership, animateStamp = -1, onClaim, wallet,
               <ul>
                 {membership.history.map((h, i) => (
                   <li key={i}>
-                    <span>{h.type === 'redeem' ? <><Gift size={14} /> {t('customers.histRedeem')}</> : (h.amount === 1 ? t('customers.histStamp', { n: 1 }) : t('customers.histStamps', { n: h.amount }))}</span>
+                    <span>{h.type === 'redeem' ? <><Gift size={14} /> {t('customers.histRedeem')}</> : (h.amount === 1 ? t('customers.histStamp', { n: 1 }) : t('customers.histStamps', { n: h.amount }))}{two && ` · ${tierProgram(card.program, h.tier === 'big' ? 'big' : 'main').name}`}</span>
                     <small>{fmtDate(h.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>
                   </li>
                 ))}
@@ -181,7 +209,7 @@ export function CustomerPreview({ merchant, program, stamps }) {
   const active = (merchant.offers || []).filter((o) => o.active);
   const offers = [...active.filter((o) => o.type === 'student').slice(0, 1), ...active.filter((o) => o.type !== 'student').slice(0, 1)];
   const card = { businessName: merchant.businessName, program, offers, orderUrl: merchant.orderUrl, reviewUrl: merchant.reviewUrl };
-  const membership = { stamps, visits: stamps, rewardsRedeemed: 0, totalStamps: stamps };
+  const membership = { stamps, visits: stamps, rewardsRedeemed: 0, totalStamps: stamps, bigStamps: Math.min(2, program.bigCard?.stampsRequired || 0) };
   return (
     <div className="phone phone--sm">
       <div className="phone__notch" />
@@ -241,7 +269,7 @@ export default function CardPage() {
   const { t, lang, fmtTime } = useI18n();
   const { config } = useSession();
   const toast = useToast();
-  const scan = useRef({ token: params.get('t') || '', poster: params.get('s') === 'poster' });
+  const scan = useRef({ token: params.get('t') || '', poster: params.get('s') === 'poster', tier: params.get('k') === 'big' ? 'big' : 'main' });
   const handled = useRef(false);
 
   const [state, setState] = useState({ loading: true });
@@ -249,6 +277,8 @@ export default function CardPage() {
   const [animateStamp, setAnimateStamp] = useState(-1);
   const [celebrate, setCelebrate] = useState(null);
   const [claimOpen, setClaimOpen] = useState(false);
+  const [claimTier, setClaimTier] = useState('main');
+  const [activeTier, setActiveTier] = useState(scan.current.tier);
   const [pinError, setPinError] = useState('');
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', consent: false, marketingOptIn: false });
@@ -256,8 +286,12 @@ export default function CardPage() {
   const applyStamp = (res) => {
     setState((s) => ({ ...s, card: res.card, membership: res.membership }));
     if (res.stamp?.ok) {
-      setAnimateStamp(Math.min(res.membership.stamps, res.card.program.stampsRequired) - 1);
-      setCelebrate({ title: res.stamp.added > 1 ? t('card.stampsAdded', { n: res.stamp.added }) : t('card.stampAdded'), text: res.stamp.offer ? t('card.offerApplied', { offer: res.stamp.offer }) : '' });
+      const tier = res.stamp.tier || 'main';
+      const tp = tierProgram(res.card.program, tier);
+      setActiveTier(tier);
+      setAnimateStamp(Math.min(tierStamps(res.membership, tier), tp.stampsRequired) - 1);
+      const where = hasBigCard(res.card.program) ? t('tiers.addedTo', { card: tp.name }) : '';
+      setCelebrate({ title: res.stamp.added > 1 ? t('card.stampsAdded', { n: res.stamp.added }) : t('card.stampAdded'), text: [where, res.stamp.offer ? t('card.offerApplied', { offer: res.stamp.offer }) : ''].filter(Boolean).join(' · ') });
     } else if (res.stamp && res.stamp.reason !== 'no_scan') {
       setNotice({ kind: 'warn', text: errorText(t, { code: res.stamp.reason }, { time: res.stamp.retryAt ? fmtTime(res.stamp.retryAt) : '', ...res.stamp.hours }) });
     }
@@ -270,11 +304,11 @@ export default function CardPage() {
         const data = await api(`/public/cards/${slug}`, { customer: true });
         if (!alive) return;
         setState({ loading: false, card: data.card, membership: data.membership });
-        const { token, poster } = scan.current;
+        const { token, poster, tier } = scan.current;
         if ((token || poster) && params.toString()) setParams({}, { replace: true }); // don't re-stamp on refresh
         if (data.membership && (token || poster) && !handled.current) {
           handled.current = true;
-          applyStamp(await api(`/public/cards/${slug}/stamp`, { method: 'POST', body: { token, poster }, customer: true }));
+          applyStamp(await api(`/public/cards/${slug}/stamp`, { method: 'POST', body: { token, poster, tier }, customer: true }));
         }
       } catch (err) {
         if (alive) setState({ loading: false, error: err.code });
@@ -299,7 +333,7 @@ export default function CardPage() {
   const redeem = async (pin, clear) => {
     setBusy(true); setPinError('');
     try {
-      const res = await api(`/public/cards/${slug}/redeem`, { method: 'POST', customer: true, body: { pin } });
+      const res = await api(`/public/cards/${slug}/redeem`, { method: 'POST', customer: true, body: { pin, tier: claimTier } });
       setState((s) => ({ ...s, card: res.card, membership: res.membership }));
       setClaimOpen(false);
       setAnimateStamp(-1);
@@ -341,7 +375,7 @@ export default function CardPage() {
 
   return (
     <div className="cpage">
-      <CardView card={card} membership={membership} animateStamp={animateStamp} onClaim={() => { setPinError(''); setClaimOpen(true); }} wallet={wallet}>
+      <CardView card={card} membership={membership} animateStamp={animateStamp} activeTier={activeTier} onClaim={(tier) => { setPinError(''); setClaimTier(tier); setClaimOpen(true); }} wallet={wallet}>
         {notice && <div className={`cnote cnote--${notice.kind}`}>{notice.kind === 'info' ? <Info size={18} /> : <AlertTriangle size={18} />} {notice.text}</div>}
 
         {!membership && !card.paused && !card.expired && (
@@ -349,7 +383,7 @@ export default function CardPage() {
             <h2>{t('card.joinTitle', { name: card.businessName })}</h2>
             <p className="muted">{t('card.joinSub', { n: card.program.stampsRequired, reward: card.program.reward })}</p>
             <Field label={t('card.yourName')}><input required maxLength={60} autoComplete="given-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
-            <Field label={t('card.emailOpt')} hint={t('card.emailHint')}><input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
+            <Field label={t('card.email')} hint={t('card.emailHint')}><input type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
             <label className="check">
               <input type="checkbox" required checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
               <span>{t.rich('card.consent', { name: card.businessName, privacy: <Link to="/privacy" target="_blank">{t('common.privacy')}</Link> })}</span>
@@ -362,7 +396,7 @@ export default function CardPage() {
           </form>
         )}
 
-        {membership && !scan.current.token && !scan.current.poster && membership.stamps < card.program.stampsRequired && (
+        {membership && !scan.current.token && !scan.current.poster && (
           <p className="cview__hint">{t('card.scanAgain')}</p>
         )}
       </CardView>
@@ -377,9 +411,9 @@ export default function CardPage() {
       <Modal open={claimOpen} onClose={() => setClaimOpen(false)} title={t('card.claimTitle')}>
         <div className="claim">
           <div className="claim__reward" style={{ background: card.program.colors.bg, color: card.program.colors.text }}>
-            <Gift size={26} /><b>{card.program.reward}</b>
+            <Gift size={26} /><b>{tierProgram(card.program, claimTier).reward}</b>
           </div>
-          <p className="muted center">{t('card.claimSub', { reward: card.program.reward })}</p>
+          <p className="muted center">{t('card.claimSub', { reward: tierProgram(card.program, claimTier).reward })}</p>
           <PinPad onSubmit={redeem} busy={busy} error={pinError} />
         </div>
       </Modal>

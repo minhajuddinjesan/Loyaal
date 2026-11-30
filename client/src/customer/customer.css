@@ -120,3 +120,12 @@
 @media (prefers-reduced-motion: reduce) {
   .cstudent, .cstudent__shine, .cstudent__spark, .clink__stars svg { animation: none; }
 }
+
+/* Two cards: switcher */
+.ctiers { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 18px; background: color-mix(in srgb, var(--brand) 10%, #fff); }
+.ctier { position: relative; display: grid; gap: 1px; text-align: left; padding: 10px 12px; border: 0; border-radius: 14px; background: none; color: var(--ink-2); cursor: pointer; isolation: isolate; }
+.ctier__pill { position: absolute; inset: 0; z-index: -1; border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm); }
+.ctier b { font-size: .9rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctier small { font-size: .72rem; color: var(--muted); }
+.ctier__count { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: .78rem; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
+.ctier.is-on .ctier__count { color: var(--ink); }

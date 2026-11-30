@@ -121,6 +121,13 @@ export default {
     rotate: 'Toogcodes resetten', rotateD: 'Maakt alle tot nu toe getoonde codes ongeldig.',
     posterHeadline: 'Spaar een stempel', posterSub: 'Scan met de camera van je gsm', posterReward: '{n} stempels = {reward}',
   },
+  tiers: {
+    mainRule: 'Bestellingen onder {amount}', bigRule: 'Bestellingen vanaf {amount}', stampsN: '{n} stempels', addedTo: 'Gespaard op {card}',
+    defaultName: 'Grote bestelling-kaart', mainTitle: 'Kaart 1: kleinere bestellingen', bigTitle: 'Kaart 2: grotere bestellingen',
+    toggle: 'Tweede kaart voor grotere bestellingen', toggleHint: 'Klanten sparen op twee kaarten: één voor kleine bestellingen, één voor grotere. Je kassascherm en posters tonen dan twee QR-codes, en elke scan stempelt de juiste kaart.',
+    amount: 'Grotere bestelling vanaf', amountHint: 'Bestellingen onder dit bedrag gaan op kaart 1, vanaf dit bedrag op kaart 2.', rewardPh: 'bv. Een gratis menu',
+    postersNote: 'Je hebt nu twee posters: één voor kleinere en één voor grotere bestellingen. Hang ze naast elkaar zodat klanten de juiste scannen.',
+  },
   counter: { scan: 'Scan voor je stempel', refresh: 'Nieuwe code over {s}s', exit: 'Sluiten', paused: 'Abonnement niet actief — stempels staan op pauze' },
   billing: {
     title: 'Abonnement', sub: 'Eén formule, alles inbegrepen.',
@@ -140,7 +147,7 @@ export default {
   card: {
     stampsLeft: 'Nog {n} voor je beloning', stampLeft: 'Nog 1 voor je beloning', ready: 'Je beloning staat klaar!',
     joinTitle: 'Word lid van {name}', joinSub: 'Spaar een stempel bij elk bezoek. {n} stempels = {reward}.',
-    yourName: 'Je voornaam', emailOpt: 'E-mail (optioneel)', emailHint: 'Zo krijg je je kaart terug op een nieuwe gsm.',
+    yourName: 'Je voornaam', email: 'E-mail', emailHint: 'Zo krijg je je kaart terug op een nieuwe gsm.',
     consent: 'Ik ga akkoord dat {name} mijn naam en bezoeken bewaart voor deze klantenkaart. {privacy}',
     marketing: 'Stuur me nieuws en acties van {name}', joinCta: 'Lid worden & stempel sparen',
     stampAdded: 'Stempel gespaard!', stampsAdded: '{n} stempels gespaard!', offerApplied: '{offer} toegepast',
@@ -161,6 +168,7 @@ export default {
     account_suspended: 'Dit account is geblokkeerd. Neem contact op met de support.',
     generic: 'Er ging iets mis. Probeer opnieuw.', network: 'Kan de server niet bereiken. Draait hij?',
     bad_credentials: 'Verkeerd e-mailadres of wachtwoord.', email_taken: 'Er bestaat al een account met dit e-mailadres.',
+    email_required: 'Vul je e-mailadres in.',
     email_invalid: 'Geef een geldig e-mailadres in.', invalid_url: 'Die link lijkt niet te kloppen. Begint hij met https://?', password_short: 'Het wachtwoord moet minstens 8 tekens hebben.',
     business_required: 'Geef de naam van je zaak in.', terms_required: 'Aanvaard de voorwaarden om verder te gaan.',
     consent_required: 'Vink het toestemmingsvakje aan om lid te worden.', name_required: 'Geef je voornaam in.',

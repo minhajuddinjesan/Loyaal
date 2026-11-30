@@ -25,6 +25,9 @@ export function defaultProgram(businessName = 'My business') {
     stampHours: { enabled: false, from: '11:00', to: '22:00' },
     requireCounterCode: false,
     validUntil: '',
+    // Optional second card for bigger orders (e.g. 5 stamps for orders of €20 or more).
+    // The main card above is then the one for smaller orders.
+    bigCard: { enabled: false, name: 'Big order card', stampsRequired: 5, reward: 'A free menu', rewardDetails: '', minAmount: 20 },
   };
 }
 
@@ -56,9 +59,32 @@ export function sanitizeProgram(input = {}, current = defaultProgram()) {
     p.stampHours = { enabled: !!input.stampHours.enabled, from: hhmm(input.stampHours.from, cur.from), to: hhmm(input.stampHours.to, cur.to) };
     if (p.stampHours.from === p.stampHours.to) p.stampHours.enabled = false;
   }
+  if (input.bigCard) {
+    const cur = { ...defaultProgram().bigCard, ...current.bigCard };
+    const b = input.bigCard;
+    p.bigCard = {
+      enabled: 'enabled' in b ? !!b.enabled : cur.enabled,
+      name: ('name' in b ? str(b.name, 60) : cur.name) || cur.name,
+      stampsRequired: 'stampsRequired' in b ? clampInt(b.stampsRequired, 2, 20, cur.stampsRequired) : cur.stampsRequired,
+      reward: ('reward' in b ? str(b.reward, 80) : cur.reward) || cur.reward,
+      rewardDetails: 'rewardDetails' in b ? str(b.rewardDetails, 300) : cur.rewardDetails,
+      minAmount: 'minAmount' in b ? clampInt(b.minAmount, 1, 1000, cur.minAmount) : cur.minAmount,
+    };
+  }
   if ('requireCounterCode' in input) p.requireCounterCode = !!input.requireCounterCode;
   if ('validUntil' in input) p.validUntil = /^\d{4}-\d{2}-\d{2}$/.test(input.validUntil || '') ? input.validUntil : '';
   return p;
+}
+
+/** The two cards a customer can collect on. 'big' only exists when the business switched it on. */
+export const TIERS = ['main', 'big'];
+export const hasBigCard = (program) => !!program?.bigCard?.enabled;
+export const tierOf = (program, tier) => (tier === 'big' && hasBigCard(program) ? 'big' : 'main');
+/** Card settings for one tier, in the same shape as the main program (name, stampsRequired, reward…). */
+export function tierProgram(program, tier) {
+  if (tierOf(program, tier) !== 'big') return program;
+  const b = program.bigCard;
+  return { ...program, name: b.name, stampsRequired: b.stampsRequired, reward: b.reward, rewardDetails: b.rewardDetails };
 }
 
 export function sanitizeOffer(input = {}, existing = {}) {

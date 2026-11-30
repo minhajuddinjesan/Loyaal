@@ -4,9 +4,9 @@ import rateLimit from 'express-rate-limit';
 import { db } from '../shared/db/index.js';
 import { config, features } from '../config.js';
 import { customerToken, readCustomer } from '../shared/sessions.js';
-import { activeOffers, LANGS } from '../shared/program.js';
+import { activeOffers, LANGS, tierOf } from '../shared/program.js';
 import { addStamp, redeemReward, newMembership, subscriptionActive, programExpired } from '../shared/loyalty.js';
-import { verifyCounterToken } from '../shared/qrToken.js';
+import { verifyCounterToken, tokenTier } from '../shared/qrToken.js';
 import { HttpError, newId, now, str, isEmail } from '../shared/util.js';
 import { logActivity, removeCustomer } from '../shared/activity.js';
 
@@ -52,6 +52,9 @@ const membershipView = (ms) => ms && ({
   totalStamps: ms.totalStamps,
   visits: ms.visits,
   rewardsRedeemed: ms.rewardsRedeemed,
+  bigStamps: ms.bigStamps || 0,
+  bigTotalStamps: ms.bigTotalStamps || 0,
+  bigRewardsRedeemed: ms.bigRewardsRedeemed || 0,
   createdAt: ms.createdAt,
   lastStampAt: ms.lastStampAt,
   history: (ms.history || []).slice(0, 20),
@@ -71,21 +74,23 @@ function scanAllowed(merchant, token, poster) {
   return { ok: true };
 }
 
-async function tryStamp(merchant, membership, { token, poster }, customer) {
+// Which card gets the stamp: the counter code carries it (signed), a poster link has ?k=big.
+async function tryStamp(merchant, membership, { token, poster, tier }, customer) {
   const scan = scanAllowed(merchant, token, poster);
   const via = token ? 'counter' : 'poster';
+  tier = tierOf(merchant.program, token ? tokenTier(token) : tier);
   if (!scan.ok) {
     if (scan.reason !== 'no_scan') await logActivity('stamp_blocked', { merchant, customer, meta: { reason: scan.reason, via } });
     return { membership, stamp: scan };
   }
-  const result = addStamp(membership, merchant);
+  const result = addStamp(membership, merchant, { tier });
   if (!result.ok) {
-    await logActivity('stamp_blocked', { merchant, customer, meta: { reason: result.reason, via } });
-    return { membership, stamp: { ok: false, reason: result.reason, retryAt: result.retryAt, hours: result.hours } };
+    await logActivity('stamp_blocked', { merchant, customer, meta: { reason: result.reason, via, tier } });
+    return { membership, stamp: { ok: false, reason: result.reason, retryAt: result.retryAt, hours: result.hours, tier } };
   }
   await db.memberships.update(membership._id, result.membership);
-  await logActivity('stamp', { merchant, customer, meta: { added: result.added, stamps: result.membership.stamps, via, ...(result.offer && { offer: result.offer.title }) } });
-  return { membership: result.membership, stamp: { ok: true, added: result.added, offer: result.offer?.title || null } };
+  await logActivity('stamp', { merchant, customer, meta: { added: result.added, stamps: result.membership[tier === 'big' ? 'bigStamps' : 'stamps'], via, tier, ...(result.offer && { offer: result.offer.title }) } });
+  return { membership: result.membership, stamp: { ok: true, added: result.added, tier, offer: result.offer?.title || null } };
 }
 
 r.get('/cards/:slug', async (req, res, next) => {
@@ -116,7 +121,8 @@ r.post('/cards/:slug/join', joinLimiter, async (req, res, next) => {
     const email = str(req.body.email, 120).toLowerCase();
     const phone = str(req.body.phone, 30);
     if (!name) throw new HttpError(400, 'name_required');
-    if (email && !isEmail(email)) throw new HttpError(400, 'email_invalid');
+    if (!email) throw new HttpError(400, 'email_required');
+    if (!isEmail(email)) throw new HttpError(400, 'email_invalid');
 
     let customerId = readCustomer(req);
     let customer = customerId ? await db.customers.findOne({ _id: customerId }) : null;
@@ -139,7 +145,7 @@ r.post('/cards/:slug/join', joinLimiter, async (req, res, next) => {
       await db.memberships.insert(membership);
       await logActivity('customer_joined', { merchant, customer, meta: { email: !!customer.email, marketingOptIn: customer.marketingOptIn } });
     }
-    const out = await tryStamp(merchant, membership, { token: req.body.token, poster: !!req.body.poster }, customer);
+    const out = await tryStamp(merchant, membership, { token: req.body.token, poster: !!req.body.poster, tier: req.body.tier }, customer);
     res.status(201).json({ customerToken: customerToken(customerId), card: cardView(merchant), membership: membershipView(out.membership), stamp: out.stamp });
   } catch (e) { next(e); }
 });
@@ -150,7 +156,7 @@ r.post('/cards/:slug/stamp', async (req, res, next) => {
     const membership = await findMembership(merchant._id, readCustomer(req));
     if (!membership) throw new HttpError(404, 'not_joined');
     const customer = await db.customers.findOne({ _id: membership.customerId });
-    const out = await tryStamp(merchant, membership, { token: req.body.token, poster: !!req.body.poster }, customer);
+    const out = await tryStamp(merchant, membership, { token: req.body.token, poster: !!req.body.poster, tier: req.body.tier }, customer);
     res.json({ card: cardView(merchant), membership: membershipView(out.membership), stamp: out.stamp });
   } catch (e) { next(e); }
 });
@@ -171,11 +177,11 @@ r.post('/cards/:slug/redeem', async (req, res, next) => {
       throw new HttpError(400, 'pin_wrong');
     }
     pinFailures.delete(membership._id);
-    const result = redeemReward(membership, merchant);
+    const result = redeemReward(membership, merchant, { tier: req.body.tier });
     if (!result.ok) throw new HttpError(400, result.reason);
     await db.memberships.update(membership._id, result.membership);
-    await logActivity('reward_redeemed', { merchant, customer: await db.customers.findOne({ _id: membership.customerId }), meta: { reward: merchant.program.reward } });
-    res.json({ card: cardView(merchant), membership: membershipView(result.membership), reward: merchant.program.reward });
+    await logActivity('reward_redeemed', { merchant, customer: await db.customers.findOne({ _id: membership.customerId }), meta: { reward: result.reward, tier: result.tier } });
+    res.json({ card: cardView(merchant), membership: membershipView(result.membership), reward: result.reward, tier: result.tier });
   } catch (e) { next(e); }
 });
 

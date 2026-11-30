@@ -2,7 +2,7 @@ import { Router } from 'express';
 import crypto from 'node:crypto';
 import { db } from '../shared/db/index.js';
 import { requireMerchant, publicMerchant, clearSession } from '../shared/sessions.js';
-import { sanitizeProgram, sanitizeOffer, LANGS, belgianDate } from '../shared/program.js';
+import { sanitizeProgram, sanitizeOffer, LANGS, belgianDate, hasBigCard } from '../shared/program.js';
 import { addStamp, redeemReward } from '../shared/loyalty.js';
 import { counterToken } from '../shared/qrToken.js';
 import { HttpError, now, str, webUrl, reviewUrl } from '../shared/util.js';
@@ -114,8 +114,8 @@ r.get('/customers.csv', async (req, res, next) => {
   try {
     const rows = await loadCustomers(req.merchant._id);
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const head = ['name', 'email', 'phone', 'stamps', 'visits', 'rewards_redeemed', 'joined', 'last_visit', 'marketing_opt_in'];
-    const lines = rows.map((r) => [r.name, r.email, r.phone, r.stamps, r.visits, r.rewardsRedeemed, r.createdAt, r.lastStampAt, r.marketingOptIn].map(esc).join(','));
+    const head = ['name', 'email', 'phone', 'stamps', 'big_card_stamps', 'visits', 'rewards_redeemed', 'joined', 'last_visit', 'marketing_opt_in'];
+    const lines = rows.map((r) => [r.name, r.email, r.phone, r.stamps, r.bigStamps || 0, r.visits, r.rewardsRedeemed, r.createdAt, r.lastStampAt, r.marketingOptIn].map(esc).join(','));
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${req.merchant.slug}-customers.csv"`);
     res.send('﻿' + [head.join(','), ...lines].join('\n'));
@@ -132,20 +132,20 @@ r.get('/customers/:id', async (req, res, next) => {
 
 r.post('/customers/:id/stamp', async (req, res, next) => {
   try {
-    const result = addStamp(await ownMembership(req), req.merchant, { viaStaff: true });
+    const result = addStamp(await ownMembership(req), req.merchant, { viaStaff: true, tier: req.body?.tier });
     if (!result.ok) throw new HttpError(400, result.reason);
     await db.memberships.update(result.membership._id, result.membership);
-    await logActivity('stamp', { merchant: req.merchant, customer: await db.customers.findOne({ _id: result.membership.customerId }), meta: { added: result.added, stamps: result.membership.stamps, staff: true } });
+    await logActivity('stamp', { merchant: req.merchant, customer: await db.customers.findOne({ _id: result.membership.customerId }), meta: { added: result.added, stamps: result.membership[result.tier === 'big' ? 'bigStamps' : 'stamps'], tier: result.tier, staff: true } });
     res.json({ membership: result.membership, added: result.added });
   } catch (e) { next(e); }
 });
 
 r.post('/customers/:id/redeem', async (req, res, next) => {
   try {
-    const result = redeemReward(await ownMembership(req), req.merchant, { viaStaff: true });
+    const result = redeemReward(await ownMembership(req), req.merchant, { viaStaff: true, tier: req.body?.tier });
     if (!result.ok) throw new HttpError(400, result.reason);
     await db.memberships.update(result.membership._id, result.membership);
-    await logActivity('reward_redeemed', { merchant: req.merchant, customer: await db.customers.findOne({ _id: result.membership.customerId }), meta: { reward: req.merchant.program.reward, staff: true } });
+    await logActivity('reward_redeemed', { merchant: req.merchant, customer: await db.customers.findOne({ _id: result.membership.customerId }), meta: { reward: result.reward, tier: result.tier, staff: true } });
     res.json({ membership: result.membership });
   } catch (e) { next(e); }
 });
@@ -180,6 +180,7 @@ r.get('/stats', async (req, res, next) => {
       totalRewards += m.rewardsRedeemed;
       totalVisits += m.visits;
       if (m.stamps >= req.merchant.program.stampsRequired) rewardsReady++;
+      if (hasBigCard(req.merchant.program) && (m.bigStamps || 0) >= req.merchant.program.bigCard.stampsRequired) rewardsReady++;
       const joined = belgianDate(new Date(m.createdAt));
       if (joined in index) series[index[joined]].newCustomers++;
       for (const h of m.history || []) {
@@ -202,7 +203,9 @@ r.get('/stats', async (req, res, next) => {
 
 // ---- QR codes ----
 r.get('/counter-token', (req, res) => {
-  res.json({ ...counterToken(req.merchant.qrSecret), slug: req.merchant.slug });
+  const out = { ...counterToken(req.merchant.qrSecret), slug: req.merchant.slug };
+  if (hasBigCard(req.merchant.program)) out.big = counterToken(req.merchant.qrSecret, Date.now(), 'big');
+  res.json(out);
 });
 
 r.post('/rotate-qr-secret', async (req, res, next) => {

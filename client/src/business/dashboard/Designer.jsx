@@ -38,6 +38,8 @@ export default function Designer() {
   const [busy, setBusy] = useState(false);
   const dirty = useMemo(() => JSON.stringify(p) !== JSON.stringify(merchant.program), [p, merchant.program]);
   const set = (k, v) => setP((cur) => ({ ...cur, [k]: v }));
+  const big = { enabled: false, name: t('tiers.defaultName'), stampsRequired: 5, reward: '', rewardDetails: '', minAmount: 20, ...p.bigCard };
+  const setBig = (k, v) => set('bigCard', { ...big, [k]: v });
   const hours = p.stampHours || { enabled: false, from: '11:00', to: '22:00' };
   const setColor = (k, v) => setP((cur) => ({ ...cur, colors: { ...cur.colors, [k]: v } }));
 
@@ -86,6 +88,7 @@ export default function Designer() {
 
           {tab === 'reward' && (
             <div className="stack">
+              {big.enabled && <div className="tier-head"><span className="tier-head__n">1</span><div><b>{t('tiers.mainTitle')}</b><small>{t('tiers.mainRule', { amount: `€${big.minAmount}` })}</small></div></div>}
               <Field label={t('designer.cardName')}><input value={p.name} maxLength={60} onChange={(e) => set('name', e.target.value)} /></Field>
               <Field label={t('designer.stampsRequired')} hint={t('designer.stampsHint')}>
                 <div className="stepper">
@@ -95,6 +98,26 @@ export default function Designer() {
               </Field>
               <Field label={t('designer.reward')}><input value={p.reward} maxLength={80} placeholder={t('designer.rewardPh')} onChange={(e) => set('reward', e.target.value)} /></Field>
               <Field label={t('designer.rewardDetails')}><textarea rows={2} maxLength={300} value={p.rewardDetails} placeholder={t('designer.rewardDetailsPh')} onChange={(e) => set('rewardDetails', e.target.value)} /></Field>
+              <div className={`tier-box ${big.enabled ? 'is-on' : ''}`}>
+                <Toggle checked={big.enabled} onChange={(v) => setBig('enabled', v)} label={t('tiers.toggle')} hint={t('tiers.toggleHint')} />
+                {big.enabled && (
+                  <div className="stack">
+                    <div className="tier-head"><span className="tier-head__n">2</span><div><b>{t('tiers.bigTitle')}</b><small>{t('tiers.bigRule', { amount: `€${big.minAmount}` })}</small></div></div>
+                    <Field label={t('tiers.amount')} hint={t('tiers.amountHint')}>
+                      <div className="money-input"><span>€</span><input type="number" min={1} max={1000} value={big.minAmount} onChange={(e) => setBig('minAmount', Number(e.target.value))} /></div>
+                    </Field>
+                    <Field label={t('designer.cardName')}><input value={big.name} maxLength={60} onChange={(e) => setBig('name', e.target.value)} /></Field>
+                    <Field label={t('designer.stampsRequired')}>
+                      <div className="stepper">
+                        <input type="range" min={2} max={20} value={big.stampsRequired} onChange={(e) => setBig('stampsRequired', Number(e.target.value))} />
+                        <b>{big.stampsRequired}</b>
+                      </div>
+                    </Field>
+                    <Field label={t('designer.reward')}><input value={big.reward} maxLength={80} placeholder={t('tiers.rewardPh')} onChange={(e) => setBig('reward', e.target.value)} /></Field>
+                    <Field label={t('designer.rewardDetails')}><textarea rows={2} maxLength={300} value={big.rewardDetails} onChange={(e) => setBig('rewardDetails', e.target.value)} /></Field>
+                  </div>
+                )}
+              </div>
               <Field label={t('designer.welcome')}><textarea rows={2} maxLength={200} value={p.welcome} onChange={(e) => set('welcome', e.target.value)} /></Field>
               <Field label={t('designer.terms')}><textarea rows={3} maxLength={600} value={p.terms} onChange={(e) => set('terms', e.target.value)} /></Field>
             </div>

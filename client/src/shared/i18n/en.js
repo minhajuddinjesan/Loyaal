@@ -121,6 +121,13 @@ export default {
     rotate: 'Reset counter codes', rotateD: 'Invalidates every code shown so far.',
     posterHeadline: 'Collect a stamp', posterSub: 'Scan with your phone camera', posterReward: '{n} stamps = {reward}',
   },
+  tiers: {
+    mainRule: 'Orders under {amount}', bigRule: 'Orders of {amount} or more', stampsN: '{n} stamps', addedTo: 'Added to {card}',
+    defaultName: 'Big order card', mainTitle: 'Card 1: smaller orders', bigTitle: 'Card 2: bigger orders',
+    toggle: 'Second card for bigger orders', toggleHint: 'Customers collect on two cards: one for small orders, one for bigger orders. Your counter screen and posters then show two QR codes, and each scan stamps the right card.',
+    amount: 'Bigger order from', amountHint: 'Orders under this amount go on card 1, orders of this amount or more on card 2.', rewardPh: 'e.g. A free menu',
+    postersNote: 'You now have two posters: one for smaller orders and one for bigger orders. Put them side by side so customers scan the one that matches their order.',
+  },
   counter: { scan: 'Scan for your stamp', refresh: 'New code in {s}s', exit: 'Exit', paused: 'Subscription inactive — stamps are paused' },
   billing: {
     title: 'Subscription', sub: 'One plan, everything included.',
@@ -140,7 +147,7 @@ export default {
   card: {
     stampsLeft: '{n} more for your reward', stampLeft: '1 more for your reward', ready: 'Your reward is ready!',
     joinTitle: 'Join {name}', joinSub: 'Collect a stamp every visit. {n} stamps = {reward}.',
-    yourName: 'Your first name', emailOpt: 'Email (optional)', emailHint: 'So you can get your card back on a new phone.',
+    yourName: 'Your first name', email: 'Email', emailHint: 'So you can get your card back on a new phone.',
     consent: 'I agree that {name} saves my name and visits for this loyalty card. {privacy}',
     marketing: 'Send me news and offers from {name}', joinCta: 'Join & collect my stamp',
     stampAdded: 'Stamp collected!', stampsAdded: '{n} stamps collected!', offerApplied: '{offer} applied',
@@ -161,6 +168,7 @@ export default {
     account_suspended: 'This account is suspended. Please contact support.',
     generic: 'Something went wrong. Please try again.', network: 'Can’t reach the server. Is it running?',
     bad_credentials: 'Wrong email or password.', email_taken: 'An account with this email already exists.',
+    email_required: 'Please enter your email address.',
     email_invalid: 'Please enter a valid email address.', invalid_url: 'That link doesn’t look right. Check it starts with https://', password_short: 'Password must be at least 8 characters.',
     business_required: 'Please enter your business name.', terms_required: 'Please accept the terms to continue.',
     consent_required: 'Please tick the consent box to join.', name_required: 'Please enter your first name.',

@@ -43,6 +43,8 @@ test('merchant signs up, customer collects stamps and claims reward', async () =
 
   // Poster scan without a counter code is refused when the merchant requires the rotating code
   r = await call('POST', `/api/public/cards/${slug}/join`, { name: 'Ana', consent: true, poster: true });
+  assert.equal(r.body.error, 'email_required');
+  r = await call('POST', `/api/public/cards/${slug}/join`, { name: 'Ana', email: 'ana@example.com', consent: true, poster: true });
   assert.equal(r.status, 201);
   assert.equal(r.body.stamp.reason, 'counter_required');
   const ct = { 'x-customer-token': r.body.customerToken };
@@ -158,4 +160,49 @@ test('order link, Google review link and student offer reach the customer card',
   assert.equal(r.body.card.orderUrl, 'https://www.antwerpfrenchtacos.be/');
   assert.ok(r.body.card.reviewUrl.includes('placeid='));
   assert.equal(r.body.card.offers[0].badge, '-15%');
+});
+
+test('two cards: small and big orders each collect on their own card', async () => {
+  cookie = '';
+  let r = await call('POST', '/api/auth/signup', { businessName: 'Two Cards', email: 'two@test.be', password: 'longpassword', acceptTerms: true });
+  const slug = r.body.merchant.slug;
+  r = await call('PUT', '/api/merchant/program', { stampsRequired: 10, cooldownHours: 0, bigCard: { enabled: true, name: 'Big eaters', stampsRequired: 2, reward: 'Free menu', minAmount: 20 } });
+  assert.equal(r.body.merchant.program.bigCard.name, 'Big eaters');
+  const pin = r.body.merchant.staffPin;
+  r = await call('GET', '/api/merchant/counter-token');
+  assert.ok(r.body.big.token.endsWith('.big'));
+  const merchantCookie = cookie; cookie = '';
+  const m = await db.merchants.findOne({ slug });
+
+  // Small order: the normal counter code -> main card
+  r = await call('POST', `/api/public/cards/${slug}/join`, { name: 'Bo', email: 'bo@example.com', consent: true, token: counterToken(m.qrSecret).token });
+  const ct = { 'x-customer-token': r.body.customerToken };
+  assert.equal(r.body.stamp.tier, 'main');
+  assert.deepEqual([r.body.membership.stamps, r.body.membership.bigStamps], [1, 0]);
+
+  // Big order: the big counter code -> big card, twice -> reward ready
+  for (let i = 0; i < 2; i++) r = await call('POST', `/api/public/cards/${slug}/stamp`, { token: counterToken(m.qrSecret, Date.now(), 'big').token }, ct);
+  assert.equal(r.body.stamp.tier, 'big');
+  assert.deepEqual([r.body.membership.stamps, r.body.membership.bigStamps], [1, 2]);
+
+  // A main code edited to say "big" is refused
+  const forged = `${counterToken(m.qrSecret).token}.big`;
+  r = await call('POST', `/api/public/cards/${slug}/stamp`, { token: forged }, ct);
+  assert.equal(r.body.stamp.reason, 'code_expired');
+
+  // Poster for big orders
+  r = await call('POST', `/api/public/cards/${slug}/stamp`, { poster: true, tier: 'big' }, ct);
+  assert.equal(r.body.membership.bigStamps, 3);
+
+  r = await call('POST', `/api/public/cards/${slug}/redeem`, { pin, tier: 'big' }, ct);
+  assert.equal(r.body.reward, 'Free menu');
+  assert.deepEqual([r.body.membership.stamps, r.body.membership.bigStamps, r.body.membership.bigRewardsRedeemed], [1, 1, 1]);
+  r = await call('POST', `/api/public/cards/${slug}/redeem`, { pin }, ct);
+  assert.equal(r.body.error, 'not_enough'); // main card has only 1 of 10
+
+  // Staff can stamp either card from the dashboard
+  cookie = merchantCookie;
+  const ms = await db.memberships.findOne({ merchantId: m._id });
+  r = await call('POST', `/api/merchant/customers/${ms._id}/stamp`, { tier: 'big' });
+  assert.equal(r.body.membership.bigStamps, 2);
 });
