@@ -54,6 +54,7 @@ No database setup is needed: data is saved in `server\data\db.json`. Use MongoDB
 - *Rules* — minimum time between stamps (anti-abuse), optional stamp hours (e.g. only 11:00–22:00), "only accept the rotating counter code", end date for the program.
 - *Offers* — time-limited promotions: double stamps, bonus stamps, an announcement or an animated student offer, with start/end dates, pause/resume.
 - *Customers* — searchable list (visits, card progress, rewards, last visit), filters (reward ready / not seen in 30 days), detail drawer with full history, add a stamp or give a reward manually, delete a customer, CSV export.
+- *Activity* — everything customers did on the card (joined, scanned, stamps, rewards, wallet) with their phone/browser, plus a "only problems" filter: refused scans and why, wrong PINs, failed sign-ups, page errors on their phone. Also per customer in the customer drawer.
 - *QR codes* — counter screen (QR that changes every 30 s, for a tablet at the till) and a printable poster in the card's colours. With two cards, both show two QR codes (one per order size) and each scan stamps the matching card. Staff PIN management.
 - *Subscription* — Stripe Checkout + customer portal (invoices, cancel). Demo mode without Stripe.
 - *Settings* — business details, "Order online" link and Google review link for the customer card, VAT number, password, download all data, delete account.

@@ -9,6 +9,7 @@ import { addStamp, redeemReward, newMembership, subscriptionActive, programExpir
 import { verifyCounterToken, tokenTier } from '../shared/qrToken.js';
 import { HttpError, newId, now, str, isEmail } from '../shared/util.js';
 import { logActivity, removeCustomer } from '../shared/activity.js';
+import { deviceOf } from '../shared/device.js';
 
 const r = Router();
 const joinLimiter = rateLimit({ windowMs: 60 * 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });
@@ -75,28 +76,40 @@ function scanAllowed(merchant, token, poster) {
 }
 
 // Which card gets the stamp: the counter code carries it (signed), a poster link has ?k=big.
-async function tryStamp(merchant, membership, { token, poster, tier }, customer) {
+async function tryStamp(merchant, membership, { token, poster, tier }, customer, device) {
   const scan = scanAllowed(merchant, token, poster);
   const via = token ? 'counter' : 'poster';
   tier = tierOf(merchant.program, token ? tokenTier(token) : tier);
   if (!scan.ok) {
-    if (scan.reason !== 'no_scan') await logActivity('stamp_blocked', { merchant, customer, meta: { reason: scan.reason, via } });
+    if (scan.reason !== 'no_scan') await logActivity('stamp_blocked', { merchant, customer, meta: { reason: scan.reason, via, device } });
     return { membership, stamp: scan };
   }
   const result = addStamp(membership, merchant, { tier });
   if (!result.ok) {
-    await logActivity('stamp_blocked', { merchant, customer, meta: { reason: result.reason, via, tier } });
+    await logActivity('stamp_blocked', { merchant, customer, meta: { reason: result.reason, via, tier, device, ...(result.retryAt && { retryAt: result.retryAt }) } });
     return { membership, stamp: { ok: false, reason: result.reason, retryAt: result.retryAt, hours: result.hours, tier } };
   }
   await db.memberships.update(membership._id, result.membership);
-  await logActivity('stamp', { merchant, customer, meta: { added: result.added, stamps: result.membership[tier === 'big' ? 'bigStamps' : 'stamps'], via, tier, ...(result.offer && { offer: result.offer.title }) } });
+  await logActivity('stamp', { merchant, customer, meta: { added: result.added, stamps: result.membership[tier === 'big' ? 'bigStamps' : 'stamps'], via, tier, device, ...(result.offer && { offer: result.offer.title }) } });
   return { membership: result.membership, stamp: { ok: true, added: result.added, tier, offer: result.offer?.title || null } };
+}
+
+// "Customer opened their card" is logged at most once per 15 minutes per customer and card.
+const lastOpened = new Map();
+async function logOpened(merchant, membership, req) {
+  const key = `${merchant._id}:${membership.customerId}`;
+  if (Date.now() - (lastOpened.get(key) || 0) < 15 * 60_000) return;
+  lastOpened.set(key, Date.now());
+  if (lastOpened.size > 5000) lastOpened.clear();
+  const customer = await db.customers.findOne({ _id: membership.customerId });
+  await logActivity('card_opened', { merchant, customer, meta: { device: deviceOf(req), scanned: req.query.scan === '1' } });
 }
 
 r.get('/cards/:slug', async (req, res, next) => {
   try {
     const merchant = await merchantBySlug(req.params.slug);
     const membership = await findMembership(merchant._id, readCustomer(req));
+    if (membership) await logOpened(merchant, membership, req);
     res.json({ card: cardView(merchant), membership: membershipView(membership) });
   } catch (e) { next(e); }
 });
@@ -116,13 +129,15 @@ r.get('/cards/:slug/logo', async (req, res, next) => {
 r.post('/cards/:slug/join', joinLimiter, async (req, res, next) => {
   try {
     const merchant = await merchantBySlug(req.params.slug);
-    if (!req.body.consent) throw new HttpError(400, 'consent_required');
     const name = str(req.body.name, 60);
     const email = str(req.body.email, 120).toLowerCase();
     const phone = str(req.body.phone, 30);
-    if (!name) throw new HttpError(400, 'name_required');
-    if (!email) throw new HttpError(400, 'email_required');
-    if (!isEmail(email)) throw new HttpError(400, 'email_invalid');
+    const problem = !req.body.consent ? 'consent_required' : !name ? 'name_required' : !email ? 'email_required' : !isEmail(email) ? 'email_invalid' : null;
+    if (problem) {
+      // Not a customer yet, so this is logged on the business only (with the first name they typed, if any)
+      await logActivity('join_failed', { merchant, meta: { reason: problem, name: name || null, device: deviceOf(req) } });
+      throw new HttpError(400, problem);
+    }
 
     let customerId = readCustomer(req);
     let customer = customerId ? await db.customers.findOne({ _id: customerId }) : null;
@@ -143,9 +158,9 @@ r.post('/cards/:slug/join', joinLimiter, async (req, res, next) => {
     if (!membership) {
       membership = newMembership({ _id: newId(), merchantId: merchant._id, customerId });
       await db.memberships.insert(membership);
-      await logActivity('customer_joined', { merchant, customer, meta: { email: !!customer.email, marketingOptIn: customer.marketingOptIn } });
+      await logActivity('customer_joined', { merchant, customer, meta: { email: !!customer.email, marketingOptIn: customer.marketingOptIn, device: deviceOf(req), via: req.body.token ? 'counter' : req.body.poster ? 'poster' : 'link' } });
     }
-    const out = await tryStamp(merchant, membership, { token: req.body.token, poster: !!req.body.poster, tier: req.body.tier }, customer);
+    const out = await tryStamp(merchant, membership, { token: req.body.token, poster: !!req.body.poster, tier: req.body.tier }, customer, deviceOf(req));
     res.status(201).json({ customerToken: customerToken(customerId), card: cardView(merchant), membership: membershipView(out.membership), stamp: out.stamp });
   } catch (e) { next(e); }
 });
@@ -156,7 +171,7 @@ r.post('/cards/:slug/stamp', async (req, res, next) => {
     const membership = await findMembership(merchant._id, readCustomer(req));
     if (!membership) throw new HttpError(404, 'not_joined');
     const customer = await db.customers.findOne({ _id: membership.customerId });
-    const out = await tryStamp(merchant, membership, { token: req.body.token, poster: !!req.body.poster, tier: req.body.tier }, customer);
+    const out = await tryStamp(merchant, membership, { token: req.body.token, poster: !!req.body.poster, tier: req.body.tier }, customer, deviceOf(req));
     res.json({ card: cardView(merchant), membership: membershipView(out.membership), stamp: out.stamp });
   } catch (e) { next(e); }
 });
@@ -169,19 +184,38 @@ r.post('/cards/:slug/redeem', async (req, res, next) => {
     const membership = await findMembership(merchant._id, readCustomer(req));
     if (!membership) throw new HttpError(404, 'not_joined');
     const lock = pinFailures.get(membership._id);
-    if (lock && lock.until > Date.now()) throw new HttpError(429, 'pin_locked');
+    if (lock && lock.until > Date.now()) {
+      await logActivity('reward_failed', { merchant, customer: await db.customers.findOne({ _id: membership.customerId }), meta: { reason: 'pin_locked', device: deviceOf(req) } });
+      throw new HttpError(429, 'pin_locked');
+    }
     if (String(req.body.pin || '') !== merchant.staffPin) {
       const count = (lock?.count || 0) + 1;
       pinFailures.set(membership._id, { count: count >= 5 ? 0 : count, until: count >= 5 ? Date.now() + 15 * 60_000 : 0 });
-      await logActivity('pin_failed', { merchant, customer: await db.customers.findOne({ _id: membership.customerId }), meta: { attempt: count } });
+      await logActivity('pin_failed', { merchant, customer: await db.customers.findOne({ _id: membership.customerId }), meta: { attempt: count, locked: count >= 5, device: deviceOf(req) } });
       throw new HttpError(400, 'pin_wrong');
     }
     pinFailures.delete(membership._id);
     const result = redeemReward(membership, merchant, { tier: req.body.tier });
-    if (!result.ok) throw new HttpError(400, result.reason);
+    if (!result.ok) {
+      await logActivity('reward_failed', { merchant, customer: await db.customers.findOne({ _id: membership.customerId }), meta: { reason: result.reason, tier: req.body.tier || 'main', device: deviceOf(req) } });
+      throw new HttpError(400, result.reason);
+    }
     await db.memberships.update(membership._id, result.membership);
-    await logActivity('reward_redeemed', { merchant, customer: await db.customers.findOne({ _id: membership.customerId }), meta: { reward: result.reward, tier: result.tier } });
+    await logActivity('reward_redeemed', { merchant, customer: await db.customers.findOne({ _id: membership.customerId }), meta: { reward: result.reward, tier: result.tier, device: deviceOf(req) } });
     res.json({ card: cardView(merchant), membership: membershipView(result.membership), reward: result.reward, tier: result.tier });
+  } catch (e) { next(e); }
+});
+
+// The card page reports its own crashes here, so the business/admin can see "the page broke on this phone".
+const clientLogLimiter = rateLimit({ windowMs: 10 * 60_000, max: 10, standardHeaders: true, legacyHeaders: false });
+r.post('/cards/:slug/client-error', clientLogLimiter, async (req, res, next) => {
+  try {
+    const merchant = await db.merchants.findOne({ slug: req.params.slug });
+    if (!merchant) return res.status(204).end();
+    const customerId = readCustomer(req);
+    const customer = customerId ? await db.customers.findOne({ _id: customerId }) : null;
+    await logActivity('client_error', { merchant, customer, meta: { message: str(req.body.message, 300), where: str(req.body.where, 80), device: deviceOf(req) } });
+    res.status(204).end();
   } catch (e) { next(e); }
 });
 

@@ -130,6 +130,15 @@ r.get('/customers/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// Everything a customer did on this business's card (newest first) — for "what happened?" support questions.
+r.get('/customers/:id/activity', async (req, res, next) => {
+  try {
+    const m = await ownMembership(req);
+    const activity = await db.activity.find({ merchantId: req.merchant._id, customerId: m.customerId }, { sort: { at: -1 }, limit: 200 });
+    res.json({ activity: activity.map(stripActivity) });
+  } catch (e) { next(e); }
+});
+
 r.post('/customers/:id/stamp', async (req, res, next) => {
   try {
     const result = addStamp(await ownMembership(req), req.merchant, { viaStaff: true, tier: req.body?.tier });
@@ -202,6 +211,22 @@ r.get('/stats', async (req, res, next) => {
 });
 
 // ---- QR codes ----
+// Customer-side events for the whole business. ?problems=1 keeps only things that went wrong.
+const CUSTOMER_EVENTS = ['customer_joined', 'join_failed', 'card_opened', 'stamp', 'stamp_blocked', 'reward_redeemed', 'reward_failed', 'pin_failed',
+  'wallet_added', 'wallet_failed', 'client_error', 'customer_left_card', 'customer_removed_by_merchant'];
+export const PROBLEM_EVENTS = ['join_failed', 'stamp_blocked', 'reward_failed', 'pin_failed', 'wallet_failed', 'client_error'];
+const stripActivity = ({ _id, at, type, customerId, customerName, meta }) => ({ _id, at, type, customerId, customerName, meta });
+
+r.get('/activity', async (req, res, next) => {
+  try {
+    const types = req.query.problems === '1' ? PROBLEM_EVENTS : CUSTOMER_EVENTS;
+    const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 100));
+    const skip = Math.max(0, Number(req.query.skip) || 0);
+    const rows = await db.activity.find({ merchantId: req.merchant._id, type: { $in: types } }, { sort: { at: -1 }, limit: limit + 1, skip });
+    res.json({ activity: rows.slice(0, limit).map(stripActivity), more: rows.length > limit });
+  } catch (e) { next(e); }
+});
+
 r.get('/counter-token', (req, res) => {
   const out = { ...counterToken(req.merchant.qrSecret), slug: req.merchant.slug };
   if (hasBigCard(req.merchant.program)) out.big = counterToken(req.merchant.qrSecret, Date.now(), 'big');

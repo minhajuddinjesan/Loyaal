@@ -257,3 +257,37 @@ test('Stripe webhook keeps the monthly subscription in sync (trial, paid, failed
     Object.assign(config.stripe, saved);
   }
 });
+
+test('customer activity: the business sees what a customer did and what went wrong', async () => {
+  cookie = '';
+  let r = await call('POST', '/api/auth/signup', { businessName: 'Log Shop', email: 'log@test.be', password: 'longpassword', acceptTerms: true });
+  const slug = r.body.merchant.slug;
+  await call('PUT', '/api/merchant/program', { cooldownHours: 4 });
+  const merchantCookie = cookie; cookie = '';
+  const iphone = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' };
+
+  r = await call('POST', `/api/public/cards/${slug}/join`, { name: 'Lea', consent: true, poster: true }, iphone); // forgot email
+  assert.equal(r.status, 400);
+  r = await call('POST', `/api/public/cards/${slug}/join`, { name: 'Lea', email: 'lea@example.com', consent: true, poster: true }, iphone);
+  const ct = { ...iphone, 'x-customer-token': r.body.customerToken };
+  await call('POST', `/api/public/cards/${slug}/stamp`, { poster: true }, ct); // cooldown
+  await call('POST', `/api/public/cards/${slug}/redeem`, { pin: '0000' }, ct); // wrong PIN
+  await call('GET', `/api/public/cards/${slug}`, null, ct);
+  await call('POST', `/api/public/cards/${slug}/client-error`, { message: 'TypeError: x is undefined', where: 'card' }, ct);
+
+  cookie = merchantCookie;
+  const ms = await db.memberships.findOne({ customerId: (await db.customers.findOne({ email: 'lea@example.com' }))._id });
+  r = await call('GET', `/api/merchant/customers/${ms._id}/activity`);
+  const types = r.body.activity.map((a) => a.type);
+  for (const t of ['customer_joined', 'stamp', 'stamp_blocked', 'pin_failed', 'card_opened', 'client_error']) assert.ok(types.includes(t), t);
+  assert.equal(r.body.activity.find((a) => a.type === 'stamp_blocked').meta.reason, 'cooldown');
+  assert.equal(r.body.activity.find((a) => a.type === 'customer_joined').meta.device, 'iPhone · Safari');
+
+  r = await call('GET', '/api/merchant/activity?problems=1');
+  const problems = r.body.activity.map((a) => a.type);
+  assert.ok(problems.includes('join_failed') && problems.includes('pin_failed') && problems.includes('stamp_blocked'));
+  assert.ok(!problems.includes('stamp'));
+  assert.equal(r.body.activity.find((a) => a.type === 'join_failed').meta.reason, 'email_required');
+  // Only this business's events
+  assert.ok(r.body.activity.every((a) => a.customerName === null || a.customerName === 'Lea'));
+});

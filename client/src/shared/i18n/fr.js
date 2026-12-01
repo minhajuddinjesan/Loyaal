@@ -128,6 +128,26 @@ export default {
     amount: 'Grande commande à partir de', amountHint: 'Les commandes sous ce montant vont sur la carte 1, à partir de ce montant sur la carte 2.', rewardPh: 'p. ex. Un menu offert',
     postersNote: 'Vous avez maintenant deux affiches : une pour les petites et une pour les grandes commandes. Placez-les côte à côte pour que le client scanne la bonne.',
   },
+  activity: {
+    title: 'Activité', sub: 'Tout ce que vos clients ont fait avec votre carte — et ce qui n’a pas marché, pour pouvoir les aider.',
+    all: 'Tout', problems: 'Problèmes uniquement', onlyProblems: 'Afficher seulement les problèmes', customerTab: 'Journal d’activité', more: 'Voir plus',
+    empty: 'Rien pour l’instant.', notJoined: 'pas encore client', locked: 'PIN bloqué 15 minutes',
+    via: { counter: 'écran du comptoir', poster: 'affiche', link: 'lien' },
+    types: {
+      customer_joined: 'A rejoint la carte', join_failed: 'A essayé de rejoindre sans succès : {reason}', card_opened: 'A ouvert la carte',
+      stamp: 'Tampon +{n} (maintenant {stamps} sur la carte)', stamp_blocked: 'A scanné, mais pas de tampon : {reason}',
+      reward_redeemed: 'A reçu la récompense : {reward}', reward_failed: 'N’a pas pu obtenir la récompense : {reason}', pin_failed: 'Mauvais PIN du personnel (essai {attempt})',
+      wallet_added: 'A ajouté la carte à {wallet}', wallet_failed: 'N’a pas pu ajouter la carte à {wallet} : {reason}',
+      client_error: 'La page de la carte a eu une erreur sur son téléphone', customer_left_card: 'A retiré la carte de son téléphone', customer_removed_by_merchant: 'Supprimé par vous',
+    },
+    reasons: {
+      cooldown: 'a rescanné trop tôt (délai d’attente)', closed: 'en dehors de vos heures de tampons', code_expired: 'QR code ancien ou photographié',
+      counter_required: 'a utilisé l’affiche, mais vous n’acceptez que l’écran du comptoir', paused: 'votre abonnement n’était pas actif', expired: 'la carte avait expiré',
+      email_required: 'pas d’e-mail', email_invalid: 'adresse e-mail invalide', name_required: 'pas de prénom', consent_required: 'case de consentement non cochée',
+      not_enough: 'pas encore assez de tampons', pin_locked: 'trop de mauvais PIN, bloqué 15 minutes',
+      apple_wallet_not_configured: 'Apple Wallet n’est pas encore configuré', google_wallet_not_configured: 'Google Wallet n’est pas encore configuré', not_joined: 'pas inscrit sur ce téléphone',
+    },
+  },
   counter: { scan: 'Scannez pour votre tampon', refresh: 'Nouveau code dans {s} s', exit: 'Quitter', paused: 'Abonnement inactif — tampons en pause' },
   billing: {
     title: 'Abonnement', sub: 'Une formule, tout compris.',

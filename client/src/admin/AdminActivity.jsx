@@ -7,7 +7,7 @@ import { useAdmin, ActivityList, EVENT_TYPES } from './adminLib.jsx';
 const GROUPS = [
   ['', 'All events'],
   ['stamp', 'Stamps'], ['reward_redeemed', 'Rewards'], ['customer_joined', 'New customers'], ['stamp_blocked', 'Blocked scans'], ['pin_failed', 'Wrong PINs'],
-  ['merchant_signup', 'New businesses'], ['merchant_login', 'Logins'], ['card_updated', 'Card edits'], ['offer_created', 'New offers'], ['subscription_changed', 'Subscriptions'], ['payment_succeeded', 'Payments'],
+  ['merchant_signup', 'New businesses'], ['merchant_login', 'Logins'], ['card_updated', 'Card edits'], ['offer_created', 'New offers'], ['subscription_changed', 'Subscriptions'], ['payment_succeeded', 'Payments'], ['client_error', 'Page errors'], ['join_failed', 'Failed joins'],
 ];
 
 export default function AdminActivity() {

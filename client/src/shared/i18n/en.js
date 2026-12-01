@@ -128,6 +128,26 @@ export default {
     amount: 'Bigger order from', amountHint: 'Orders under this amount go on card 1, orders of this amount or more on card 2.', rewardPh: 'e.g. A free menu',
     postersNote: 'You now have two posters: one for smaller orders and one for bigger orders. Put them side by side so customers scan the one that matches their order.',
   },
+  activity: {
+    title: 'Activity', sub: 'Everything customers did on your card — and what went wrong, so you can help them.',
+    all: 'Everything', problems: 'Only problems', onlyProblems: 'Only show problems', customerTab: 'Activity log', more: 'Show more',
+    empty: 'Nothing here yet.', notJoined: 'not a customer yet', locked: 'PIN locked for 15 minutes',
+    via: { counter: 'counter screen', poster: 'poster', link: 'link' },
+    types: {
+      customer_joined: 'Joined the card', join_failed: 'Tried to join but couldn’t: {reason}', card_opened: 'Opened the card',
+      stamp: 'Stamp +{n} (now {stamps} on the card)', stamp_blocked: 'Scanned, but no stamp: {reason}',
+      reward_redeemed: 'Got the reward: {reward}', reward_failed: 'Couldn’t claim the reward: {reason}', pin_failed: 'Wrong staff PIN typed (attempt {attempt})',
+      wallet_added: 'Added the card to {wallet}', wallet_failed: 'Couldn’t add the card to {wallet}: {reason}',
+      client_error: 'The card page had an error on their phone', customer_left_card: 'Removed the card from their phone', customer_removed_by_merchant: 'Deleted by you',
+    },
+    reasons: {
+      cooldown: 'scanned again too soon (waiting time)', closed: 'outside your stamp hours', code_expired: 'old or photographed QR code',
+      counter_required: 'used the poster, but you only accept the counter screen', paused: 'your subscription was not active', expired: 'the card had expired',
+      email_required: 'no email filled in', email_invalid: 'email address not valid', name_required: 'no name filled in', consent_required: 'did not tick the consent box',
+      not_enough: 'not enough stamps yet', pin_locked: 'too many wrong PINs, locked for 15 minutes',
+      apple_wallet_not_configured: 'Apple Wallet is not set up yet', google_wallet_not_configured: 'Google Wallet is not set up yet', not_joined: 'not joined on this phone',
+    },
+  },
   counter: { scan: 'Scan for your stamp', refresh: 'New code in {s}s', exit: 'Exit', paused: 'Subscription inactive — stamps are paused' },
   billing: {
     title: 'Subscription', sub: 'One plan, everything included.',

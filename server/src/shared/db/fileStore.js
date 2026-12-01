@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const matches = (doc, filter) => Object.entries(filter).every(([k, v]) => doc[k] === v);
+// Supports exact matches and { $in: [...] } (the same subset of MongoDB the app uses).
+const matches = (doc, filter) => Object.entries(filter).every(([k, v]) => (v && typeof v === 'object' && Array.isArray(v.$in) ? v.$in.includes(doc[k]) : doc[k] === v));
 const clone = (v) => structuredClone(v);
 
 export async function createFileStore(file) {

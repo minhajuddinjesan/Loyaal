@@ -128,6 +128,26 @@ export default {
     amount: 'Grotere bestelling vanaf', amountHint: 'Bestellingen onder dit bedrag gaan op kaart 1, vanaf dit bedrag op kaart 2.', rewardPh: 'bv. Een gratis menu',
     postersNote: 'Je hebt nu twee posters: één voor kleinere en één voor grotere bestellingen. Hang ze naast elkaar zodat klanten de juiste scannen.',
   },
+  activity: {
+    title: 'Activiteit', sub: 'Alles wat klanten met je kaart deden — en wat er misliep, zodat je ze kunt helpen.',
+    all: 'Alles', problems: 'Enkel problemen', onlyProblems: 'Toon enkel problemen', customerTab: 'Activiteitenlog', more: 'Meer tonen',
+    empty: 'Nog niets te zien.', notJoined: 'nog geen klant', locked: 'Pincode 15 minuten geblokkeerd',
+    via: { counter: 'kassascherm', poster: 'poster', link: 'link' },
+    types: {
+      customer_joined: 'Werd lid van de kaart', join_failed: 'Probeerde lid te worden, maar dat lukte niet: {reason}', card_opened: 'Opende de kaart',
+      stamp: 'Stempel +{n} (nu {stamps} op de kaart)', stamp_blocked: 'Gescand, maar geen stempel: {reason}',
+      reward_redeemed: 'Kreeg de beloning: {reward}', reward_failed: 'Kon de beloning niet ophalen: {reason}', pin_failed: 'Verkeerde personeelspincode ingetikt (poging {attempt})',
+      wallet_added: 'Voegde de kaart toe aan {wallet}', wallet_failed: 'Kon de kaart niet toevoegen aan {wallet}: {reason}',
+      client_error: 'De kaartpagina gaf een fout op hun gsm', customer_left_card: 'Verwijderde de kaart van hun gsm', customer_removed_by_merchant: 'Verwijderd door jou',
+    },
+    reasons: {
+      cooldown: 'te snel opnieuw gescand (wachttijd)', closed: 'buiten je stempeluren', code_expired: 'oude of gefotografeerde QR-code',
+      counter_required: 'poster gebruikt, maar je aanvaardt enkel het kassascherm', paused: 'je abonnement was niet actief', expired: 'de kaart was verlopen',
+      email_required: 'geen e-mail ingevuld', email_invalid: 'ongeldig e-mailadres', name_required: 'geen naam ingevuld', consent_required: 'toestemming niet aangevinkt',
+      not_enough: 'nog niet genoeg stempels', pin_locked: 'te veel foute pincodes, 15 minuten geblokkeerd',
+      apple_wallet_not_configured: 'Apple Wallet is nog niet ingesteld', google_wallet_not_configured: 'Google Wallet is nog niet ingesteld', not_joined: 'niet lid op deze gsm',
+    },
+  },
   counter: { scan: 'Scan voor je stempel', refresh: 'Nieuwe code over {s}s', exit: 'Sluiten', paused: 'Abonnement niet actief — stempels staan op pauze' },
   billing: {
     title: 'Abonnement', sub: 'Eén formule, alles inbegrepen.',

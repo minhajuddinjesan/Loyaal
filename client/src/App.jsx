@@ -12,6 +12,7 @@ const Overview = lazy(() => import('./business/dashboard/Overview.jsx'));
 const Designer = lazy(() => import('./business/dashboard/Designer.jsx'));
 const Offers = lazy(() => import('./business/dashboard/Offers.jsx'));
 const Customers = lazy(() => import('./business/dashboard/Customers.jsx'));
+const Activity = lazy(() => import('./business/dashboard/Activity.jsx'));
 const QrCodes = lazy(() => import('./business/dashboard/QrCodes.jsx'));
 const Billing = lazy(() => import('./business/dashboard/Billing.jsx'));
 const Settings = lazy(() => import('./business/dashboard/Settings.jsx'));
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="designer" element={<Designer />} />
           <Route path="offers" element={<Offers />} />
           <Route path="customers" element={<Customers />} />
+          <Route path="activity" element={<Activity />} />
           <Route path="qr" element={<QrCodes />} />
           <Route path="billing" element={<Billing />} />
           <Route path="settings" element={<Settings />} />

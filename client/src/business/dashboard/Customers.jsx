@@ -1,25 +1,31 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, Search, Plus, Gift, Trash2, Mail, Phone, History, Users } from 'lucide-react';
+import { Download, Search, Plus, Gift, Trash2, Mail, Phone, History, Users, Activity } from 'lucide-react';
 import { useI18n } from '../../shared/i18n/index.jsx';
 import { useSession } from '../../shared/lib/session.jsx';
 import { api, errorText } from '../../shared/lib/api.js';
 import { Drawer, Spinner, useToast } from '../../shared/components/ui.jsx';
 import LoyaltyCard from '../../shared/components/LoyaltyCard.jsx';
+import ActivityFeed, { PROBLEMS } from '../../shared/components/ActivityFeed.jsx';
 import { TIERS, hasBigCard, tierProgram, tierStamps, tierRule } from '../../shared/lib/tiers.js';
 
-function CustomerDrawer({ id, onClose, onChange }) {
+export function CustomerDrawer({ id, onClose, onChange }) {
   const { t, fmtDate } = useI18n();
   const { merchant } = useSession();
   const toast = useToast();
   const [c, setC] = useState(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setC(null); if (id) api(`/merchant/customers/${id}`).then((d) => setC(d.customer)); }, [id]);
+  const [tab, setTab] = useState('activity');
+  const [log, setLog] = useState(null);
+  const [onlyProblems, setOnlyProblems] = useState(false);
+  const loadLog = () => api(`/merchant/customers/${id}/activity`).then((d) => setLog(d.activity)).catch(() => setLog([]));
+  useEffect(() => { setC(null); setLog(null); if (id) { api(`/merchant/customers/${id}`).then((d) => setC(d.customer)); loadLog(); } }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = async (path, tier) => {
     setBusy(true);
     try {
       const { membership } = await api(`/merchant/customers/${id}/${path}`, { method: 'POST', body: { tier } });
       setC((cur) => ({ ...cur, ...membership }));
+      loadLog();
       onChange();
     } catch (err) { toast(errorText(t, err), 'error'); } finally { setBusy(false); }
   };
@@ -66,7 +72,17 @@ function CustomerDrawer({ id, onClose, onChange }) {
               <small className="muted">{t('customers.marketing')}: {c.marketingOptIn ? t('common.yes') : t('common.no')}</small>
             </div>
           )}
-          <h4><History size={15} /> {t('customers.history')}</h4>
+          <div className="seg cdrawer__tabs">
+            <button type="button" className={tab === 'activity' ? 'is-on' : ''} onClick={() => setTab('activity')}><Activity size={14} /> {t('activity.customerTab')}</button>
+            <button type="button" className={tab === 'history' ? 'is-on' : ''} onClick={() => setTab('history')}><History size={14} /> {t('customers.history')}</button>
+          </div>
+          {tab === 'activity' && (
+            <div className="stack">
+              <label className="check"><input type="checkbox" checked={onlyProblems} onChange={(e) => setOnlyProblems(e.target.checked)} /><span>{t('activity.onlyProblems')}</span></label>
+              {!log ? <Spinner /> : <ActivityFeed rows={onlyProblems ? log.filter((a) => PROBLEMS.includes(a.type)) : log} cardName={hasBigCard(p) ? (tier) => tierProgram(p, tier === 'big' ? 'big' : 'main').name : null} />}
+            </div>
+          )}
+          {tab === 'history' && (
           <ul className="timeline">
             {(c.history || []).map((h, i) => (
               <li key={i} className={`timeline__item timeline__item--${h.type}`}>
@@ -78,6 +94,7 @@ function CustomerDrawer({ id, onClose, onChange }) {
               </li>
             ))}
           </ul>
+          )}
           <button className="btn btn--ghost danger" onClick={remove}><Trash2 size={16} /> {t('customers.removeCustomer')}</button>
         </div>
       )}

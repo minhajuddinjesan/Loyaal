@@ -283,6 +283,21 @@ export default function CardPage() {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', consent: false, marketingOptIn: false });
 
+  // If this page crashes on a customer's phone, tell the business (shows in their activity log).
+  useEffect(() => {
+    const report = (message) => {
+      try {
+        const ct = customerStore.get();
+        fetch(`/api/public/cards/${slug}/client-error`, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', ...(ct && { 'x-customer-token': ct }) }, body: JSON.stringify({ message: String(message).slice(0, 300), where: 'card' }) }).catch(() => {});
+      } catch { /* never let reporting break the page */ }
+    };
+    const onError = (e) => report(e.message || 'Script error');
+    const onRejection = (e) => report(e.reason?.message || String(e.reason || 'Unhandled promise'));
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onRejection);
+    return () => { window.removeEventListener('error', onError); window.removeEventListener('unhandledrejection', onRejection); };
+  }, [slug]);
+
   const applyStamp = (res) => {
     setState((s) => ({ ...s, card: res.card, membership: res.membership }));
     if (res.stamp?.ok) {
@@ -301,7 +316,7 @@ export default function CardPage() {
     let alive = true;
     (async () => {
       try {
-        const data = await api(`/public/cards/${slug}`, { customer: true });
+        const data = await api(`/public/cards/${slug}${scan.current.token || scan.current.poster ? '?scan=1' : ''}`, { customer: true });
         if (!alive) return;
         setState({ loading: false, card: data.card, membership: data.membership });
         const { token, poster, tier } = scan.current;

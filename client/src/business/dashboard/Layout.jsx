@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Palette, Megaphone, Users, QrCode, CreditCard, Settings, LogOut, ExternalLink, Menu, X, AlertTriangle, Clock } from 'lucide-react';
+import { LayoutDashboard, Palette, Megaphone, Users, QrCode, CreditCard, Settings, LogOut, ExternalLink, Menu, X, AlertTriangle, Clock, Activity } from 'lucide-react';
 import { useI18n } from '../../shared/i18n/index.jsx';
 import { useSession, subscriptionInfo } from '../../shared/lib/session.jsx';
 import { Logo } from '../../shared/components/Brand.jsx';
@@ -18,6 +18,7 @@ export default function Layout() {
     ['/dashboard/designer', Palette, t('dash.designer')],
     ['/dashboard/offers', Megaphone, t('dash.offers')],
     ['/dashboard/customers', Users, t('dash.customers')],
+    ['/dashboard/activity', Activity, t('activity.title')],
     ['/dashboard/qr', QrCode, t('dash.qr')],
     ['/dashboard/billing', CreditCard, t('dash.billing')],
     ['/dashboard/settings', Settings, t('dash.settings')],
