@@ -27,7 +27,7 @@ export default function Layout() {
   const banner = !sub.live
     ? { tone: 'danger', icon: AlertTriangle, text: sub.status === 'trialing' ? t('dash.trialEnded') : t('dash.inactiveBanner') }
     : sub.status === 'past_due' ? { tone: 'danger', icon: AlertTriangle, text: t('dash.pastDueBanner'), cta: t('dash.fixPayment') }
-    : sub.status === 'trialing' && !sub.subscribed ? { tone: 'info', icon: Clock, text: t('dash.trialBanner', { days: sub.daysLeft }) } : null;
+    : sub.status === 'trialing' && !sub.subscribed ? { tone: 'info', icon: Clock, text: t(sub.daysLeft <= 1 ? 'dash.trialBannerOne' : 'dash.trialBanner', { days: sub.daysLeft }) } : null;
 
   return (
     <div className={`dash ${open ? 'is-open' : ''}`}>

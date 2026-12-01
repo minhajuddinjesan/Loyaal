@@ -12,7 +12,8 @@ export default {
     heroTitle: 'The stamp card your customers never forget at home',
     heroSub: 'Design your own digital loyalty card in five minutes. Customers scan a QR code after each visit, collect stamps on their phone and add the card to Apple Wallet or Google Wallet.',
     heroCta: 'Create your card', heroSecondary: 'See how it works',
-    heroNote: '{days} days free · then €20/month · cancel anytime',
+    heroNote: '{days} days free · then €20/month, charged automatically · cancel anytime',
+    heroNoteOne: '1 day free · then €20/month, charged automatically · cancel anytime',
     heroNoteNoTrial: '€20/month · cancel anytime',
     howTitle: 'Three steps. Zero paper.',
     how1T: 'Design your card', how1D: 'Choose the reward, how many stamps it takes, your colours, logo and stamp icon. See it live as you type.',
@@ -48,7 +49,7 @@ export default {
   },
   auth: {
     loginTitle: 'Welcome back', loginSub: 'Log in to manage your loyalty card.',
-    signupTitle: 'Create your loyalty card', signupSub: 'Free for {days} days. No credit card needed.', signupSubNoTrial: 'Set up in five minutes.',
+    signupTitle: 'Create your loyalty card', signupSub: 'Free for {days} days, then €20/month is charged automatically to your card.', signupSubOne: 'Free for 1 day, then €20/month is charged automatically to your card.', signupSubNoTrial: 'Set up in five minutes.',
     businessName: 'Business name', email: 'Email', password: 'Password', passwordHint: 'At least 8 characters',
     city: 'City', category: 'Type of business', language: 'Language for your customers',
     acceptTerms: 'I agree to the {terms} and {privacy}.',
@@ -58,7 +59,7 @@ export default {
   dash: {
     overview: 'Overview', designer: 'Card designer', offers: 'Offers', customers: 'Customers', qr: 'QR codes', billing: 'Subscription', settings: 'Settings', admin: 'Platform admin',
     viewCard: 'View my card',
-    trialBanner: 'Free trial: {days} days left.', pastDueBanner: 'Your last payment failed. Stripe will try again — please update your card to keep your cards running.', fixPayment: 'Update payment', trialEnded: 'Your trial has ended — customers can’t collect stamps until you subscribe.',
+    trialBanner: 'Free trial: {days} days left. Add your card so your cards keep running.', trialBannerOne: 'Free trial ends within 1 day. Add your card so €20/month is charged automatically and nothing stops.', pastDueBanner: 'Your last payment failed. Stripe will try again — please update your card to keep your cards running.', fixPayment: 'Update payment', trialEnded: 'Your trial has ended — customers can’t collect stamps until you subscribe.',
     inactiveBanner: 'Your subscription is not active — customers can’t collect stamps right now.', subscribeNow: 'Subscribe — €20/month',
     hello: 'Hello, {name}', helloSub: 'Here’s how your loyalty card is doing.',
     statCustomers: 'Customers', statActive: 'Active last 30 days', statStamps: 'Stamps last 30 days', statRewards: 'Rewards given (30 days)',

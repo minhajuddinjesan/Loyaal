@@ -12,7 +12,8 @@ export default {
     heroTitle: 'De stempelkaart die je klanten nooit thuis vergeten',
     heroSub: 'Ontwerp in vijf minuten je eigen digitale klantenkaart. Klanten scannen na elk bezoek een QR-code, sparen stempels op hun gsm en voegen de kaart toe aan Apple Wallet of Google Wallet.',
     heroCta: 'Maak je kaart', heroSecondary: 'Bekijk hoe het werkt',
-    heroNote: '{days} dagen gratis · daarna €20/maand · altijd opzegbaar',
+    heroNote: '{days} dagen gratis · daarna €20/maand, automatisch afgeschreven · altijd opzegbaar',
+    heroNoteOne: '1 dag gratis · daarna €20/maand, automatisch afgeschreven · altijd opzegbaar',
     heroNoteNoTrial: '€20/maand · altijd opzegbaar',
     howTitle: 'Drie stappen. Geen papier.',
     how1T: 'Ontwerp je kaart', how1D: 'Kies de beloning, hoeveel stempels nodig zijn, je kleuren, logo en stempelicoon. Je ziet het meteen live.',
@@ -48,7 +49,7 @@ export default {
   },
   auth: {
     loginTitle: 'Welkom terug', loginSub: 'Log in om je klantenkaart te beheren.',
-    signupTitle: 'Maak je klantenkaart', signupSub: '{days} dagen gratis. Geen kredietkaart nodig.', signupSubNoTrial: 'In vijf minuten klaar.',
+    signupTitle: 'Maak je klantenkaart', signupSub: '{days} dagen gratis, daarna wordt €20/maand automatisch van je kaart afgeschreven.', signupSubOne: '1 dag gratis, daarna wordt €20/maand automatisch van je kaart afgeschreven.', signupSubNoTrial: 'In vijf minuten klaar.',
     businessName: 'Naam van je zaak', email: 'E-mail', password: 'Wachtwoord', passwordHint: 'Minstens 8 tekens',
     city: 'Gemeente', category: 'Soort zaak', language: 'Taal voor je klanten',
     acceptTerms: 'Ik ga akkoord met de {terms} en het {privacy}.',
@@ -58,7 +59,7 @@ export default {
   dash: {
     overview: 'Overzicht', designer: 'Kaartontwerper', offers: 'Acties', customers: 'Klanten', qr: 'QR-codes', billing: 'Abonnement', settings: 'Instellingen', admin: 'Platformbeheer',
     viewCard: 'Bekijk mijn kaart',
-    trialBanner: 'Gratis proefperiode: nog {days} dagen.', pastDueBanner: 'Je laatste betaling is mislukt. Stripe probeert opnieuw — werk je betaalmethode bij zodat je kaarten blijven werken.', fixPayment: 'Betaling bijwerken', trialEnded: 'Je proefperiode is voorbij — klanten kunnen geen stempels sparen tot je abonneert.',
+    trialBanner: 'Gratis proefperiode: nog {days} dagen. Voeg je kaart toe zodat alles blijft werken.', trialBannerOne: 'Je proefperiode eindigt binnen 1 dag. Voeg je kaart toe zodat €20/maand automatisch wordt afgeschreven en niets stopt.', pastDueBanner: 'Je laatste betaling is mislukt. Stripe probeert opnieuw — werk je betaalmethode bij zodat je kaarten blijven werken.', fixPayment: 'Betaling bijwerken', trialEnded: 'Je proefperiode is voorbij — klanten kunnen geen stempels sparen tot je abonneert.',
     inactiveBanner: 'Je abonnement is niet actief — klanten kunnen nu geen stempels sparen.', subscribeNow: 'Abonneren — €20/maand',
     hello: 'Hallo, {name}', helloSub: 'Zo doet je klantenkaart het.',
     statCustomers: 'Klanten', statActive: 'Actief laatste 30 dagen', statStamps: 'Stempels laatste 30 dagen', statRewards: 'Beloningen (30 dagen)',

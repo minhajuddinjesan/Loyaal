@@ -38,8 +38,8 @@ Restart the server after editing `.env`. The console then says `Stripe: on`.
 
 ### How it behaves
 
-- New businesses get `TRIAL_DAYS` free (default 14), no card needed to start.
-- When they click **Subscribe**, Stripe Checkout saves their payment method. If trial days are left, they keep them: the first €20 is charged when the trial ends, then every month automatically.
+- New businesses get `TRIAL_DAYS` free (default **1 day**). Right after signing up they are sent to *Subscription* to add their payment method.
+- When they click **Subscribe**, Stripe Checkout saves their payment method. If trial time is left, they keep it: the first €20 is charged automatically when the trial ends (after 1 day by default), then every month.
 - Payment succeeded → account stays active (shown in the developer admin as *Payment received*).
 - Payment failed → status *Payment problem*: the cards keep working while Stripe retries, and the business sees a red banner with an "Update payment" button.
 - All retries failed, or the business cancelled → the card shows "temporarily paused" to customers. Stamps and customers are kept, and everything works again as soon as they pay.

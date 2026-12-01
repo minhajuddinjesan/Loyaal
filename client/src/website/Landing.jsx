@@ -138,7 +138,7 @@ export default function Landing() {
               <Link to="/signup" className="btn btn--primary btn--lg">{t('landing.heroCta')} <ArrowRight size={18} /></Link>
               <a href="#how" className="btn btn--ghost-light btn--lg">{t('landing.heroSecondary')}</a>
             </div>
-            <p className="hero__note">{trial ? t('landing.heroNote', { days: config.trialDays }) : t('landing.heroNoteNoTrial')}</p>
+            <p className="hero__note">{trial ? t(config.trialDays === 1 ? 'landing.heroNoteOne' : 'landing.heroNote', { days: config.trialDays }) : t('landing.heroNoteNoTrial')}</p>
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.15 }}>
             <HeroCards />
@@ -230,7 +230,7 @@ export default function Landing() {
             <div className="price"><span className="price__cur">€</span>20<span className="price__per">{t('common.perMonth')}</span></div>
             <small className="muted">{t('common.vatNote')}</small>
             <Link to="/signup" className="btn btn--primary btn--lg btn--block">{trial ? t('landing.planCta') : t('landing.planCtaNoTrial')} <ArrowRight size={18} /></Link>
-            {trial && <small className="muted center">{t('landing.heroNote', { days: config.trialDays })}</small>}
+            {trial && <small className="muted center">{t(config.trialDays === 1 ? 'landing.heroNoteOne' : 'landing.heroNote', { days: config.trialDays })}</small>}
           </div>
           <ul className="price-card__list">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <li key={n}><Check size={18} /> {t(`landing.planF${n}`)}</li>)}

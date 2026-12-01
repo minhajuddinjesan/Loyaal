@@ -22,7 +22,7 @@ export const config = {
   mongoUri: env.MONGODB_URI || '',
   mongoDb: env.MONGODB_DB || 'loyaal',
   dataFile: path.join(SERVER_ROOT, 'data', 'db.json'),
-  trialDays: Number(env.TRIAL_DAYS ?? 14),
+  trialDays: Number(env.TRIAL_DAYS ?? 1),
   // Developer / platform-owner backend at /admin (its own login, separate from business accounts).
   // Outside production a default login works so you can try it: admin@loyaal.be / admin1234
   adminEmail: (env.ADMIN_EMAIL || (isProd ? '' : 'admin@loyaal.be')).toLowerCase().trim(),

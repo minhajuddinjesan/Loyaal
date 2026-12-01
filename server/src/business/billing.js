@@ -77,9 +77,11 @@ r.post('/checkout', requireMerchant, async (req, res, next) => {
     const lineItem = config.stripe.priceId
       ? { price: config.stripe.priceId, quantity: 1 }
       : { quantity: 1, price_data: { currency: 'eur', unit_amount: config.priceCents, recurring: { interval: 'month' }, product_data: { name: 'Loyaal — loyalty cards (monthly)' } } };
-    // Keep whatever is left of the free trial (Stripe needs the trial end at least 48h ahead)
-    const trialEnd = m.subscription?.trialEndsAt ? Math.floor(new Date(m.subscription.trialEndsAt).getTime() / 1000) : 0;
-    const keepTrial = trialEnd > Date.now() / 1000 + 49 * 3600;
+    // Keep whatever is left of the free trial, so the first €20 is charged automatically when it ends.
+    // Stripe accepts an exact trial_end only 48h+ ahead; for a shorter trial (the 1-day default) use whole days.
+    const trialEnd = m.subscription?.status === 'trialing' && m.subscription?.trialEndsAt ? Math.floor(new Date(m.subscription.trialEndsAt).getTime() / 1000) : 0;
+    const left = trialEnd - Date.now() / 1000;
+    const trial = left > 49 * 3600 ? { trial_end: trialEnd } : left > 0 ? { trial_period_days: Math.max(1, Math.round(left / 86400)) } : {};
     const session = await s.checkout.sessions.create({
       mode: 'subscription',
       customer: customerId,
@@ -92,7 +94,7 @@ r.post('/checkout', requireMerchant, async (req, res, next) => {
       ...(config.stripe.automaticTax && { automatic_tax: { enabled: true } }),
       // Always save a payment method, even when trial days are left, so the first €20 is charged automatically
       payment_method_collection: 'always',
-      subscription_data: { metadata: { merchantId: m._id }, ...(keepTrial && { trial_end: trialEnd }) },
+      subscription_data: { metadata: { merchantId: m._id }, ...trial },
       success_url: `${config.publicUrl}/dashboard/billing?checkout=success`,
       cancel_url: `${config.publicUrl}/dashboard/billing?checkout=cancelled`,
     });

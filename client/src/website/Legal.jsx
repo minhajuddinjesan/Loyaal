@@ -44,7 +44,7 @@ function Terms() {
       <h2>The service</h2>
       <p>{BRAND.name} lets businesses create and run digital loyalty cards. The service is provided by <F>legal company name</F>, <F>address</F>, company number <F>KBO/BCE</F>, VAT <F>BE…</F>.</p>
       <h2>Price and payment</h2>
-      <p>€20 per month excluding VAT, billed monthly in advance through Stripe. New accounts get a free trial of <F>14</F> days. You can cancel anytime; the service keeps working until the end of the paid period. No refunds for partial months unless required by law.</p>
+      <p>€20 per month excluding VAT, billed monthly in advance through Stripe. New accounts get a free trial of <F>1 day</F>, after which the subscription is charged automatically to the saved payment method. You can cancel anytime; the service keeps working until the end of the paid period. No refunds for partial months unless required by law.</p>
       <h2>Your responsibilities</h2>
       <ul>
         <li>You decide the rewards and honour them for your customers.</li>

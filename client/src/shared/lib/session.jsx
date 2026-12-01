@@ -5,7 +5,7 @@ const Ctx = createContext(null);
 
 export function SessionProvider({ children }) {
   const [merchant, setMerchant] = useState(undefined); // undefined = loading, null = logged out
-  const [config, setConfig] = useState({ trialDays: 14, priceCents: 2000 });
+  const [config, setConfig] = useState({ trialDays: 1, priceCents: 2000 });
 
   useEffect(() => {
     api('/auth/me').then((d) => setMerchant(d.merchant || null)).catch(() => setMerchant(null));

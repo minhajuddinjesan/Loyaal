@@ -79,7 +79,7 @@ export function Signup() {
     try {
       const { merchant } = await api('/auth/signup', { method: 'POST', body: form });
       setMerchant(merchant);
-      nav('/dashboard/designer', { replace: true });
+      nav('/dashboard/billing', { replace: true });
     } catch (err) { setError(errorText(t, err)); } finally { setBusy(false); }
   };
 
@@ -95,7 +95,7 @@ export function Signup() {
   return (
     <AuthShell preview={preview}>
       <h1>{t('auth.signupTitle')}</h1>
-      <p className="muted">{config.trialDays > 0 ? t('auth.signupSub', { days: config.trialDays }) : t('auth.signupSubNoTrial')}</p>
+      <p className="muted">{config.trialDays > 0 ? t(config.trialDays === 1 ? 'auth.signupSubOne' : 'auth.signupSub', { days: config.trialDays }) : t('auth.signupSubNoTrial')}</p>
       <form onSubmit={submit} className="stack">
         <Field label={t('auth.businessName')}><input required maxLength={60} value={form.businessName} onChange={set('businessName')} /></Field>
         <div className="row2">

@@ -12,7 +12,8 @@ export default {
     heroTitle: 'La carte de fidélité que vos clients n’oublient jamais',
     heroSub: 'Créez votre carte de fidélité numérique en cinq minutes. Vos clients scannent un QR code après chaque visite, collectent des tampons sur leur téléphone et ajoutent la carte à Apple Wallet ou Google Wallet.',
     heroCta: 'Créer ma carte', heroSecondary: 'Voir comment ça marche',
-    heroNote: '{days} jours gratuits · puis 20 €/mois · résiliable à tout moment',
+    heroNote: '{days} jours gratuits · puis 20 €/mois, prélevés automatiquement · résiliable à tout moment',
+    heroNoteOne: '1 jour gratuit · puis 20 €/mois, prélevés automatiquement · résiliable à tout moment',
     heroNoteNoTrial: '20 €/mois · résiliable à tout moment',
     howTitle: 'Trois étapes. Zéro papier.',
     how1T: 'Créez votre carte', how1D: 'Choisissez la récompense, le nombre de tampons, vos couleurs, votre logo et l’icône. Vous voyez le résultat en direct.',
@@ -48,7 +49,7 @@ export default {
   },
   auth: {
     loginTitle: 'Bon retour', loginSub: 'Connectez-vous pour gérer votre carte de fidélité.',
-    signupTitle: 'Créez votre carte de fidélité', signupSub: 'Gratuit pendant {days} jours. Sans carte bancaire.', signupSubNoTrial: 'Prêt en cinq minutes.',
+    signupTitle: 'Créez votre carte de fidélité', signupSub: 'Gratuit pendant {days} jours, puis 20 €/mois prélevés automatiquement sur votre carte.', signupSubOne: 'Gratuit pendant 1 jour, puis 20 €/mois prélevés automatiquement sur votre carte.', signupSubNoTrial: 'Prêt en cinq minutes.',
     businessName: 'Nom du commerce', email: 'E-mail', password: 'Mot de passe', passwordHint: 'Au moins 8 caractères',
     city: 'Commune', category: 'Type de commerce', language: 'Langue pour vos clients',
     acceptTerms: 'J’accepte les {terms} et la politique de {privacy}.',
@@ -58,7 +59,7 @@ export default {
   dash: {
     overview: 'Aperçu', designer: 'Éditeur de carte', offers: 'Offres', customers: 'Clients', qr: 'QR codes', billing: 'Abonnement', settings: 'Paramètres', admin: 'Admin plateforme',
     viewCard: 'Voir ma carte',
-    trialBanner: 'Essai gratuit : encore {days} jours.', pastDueBanner: 'Votre dernier paiement a échoué. Stripe va réessayer — mettez à jour votre moyen de paiement pour que vos cartes continuent de fonctionner.', fixPayment: 'Mettre à jour le paiement', trialEnded: 'Votre essai est terminé — les clients ne peuvent plus collecter de tampons tant que vous n’êtes pas abonné.',
+    trialBanner: 'Essai gratuit : encore {days} jours. Ajoutez votre carte pour que tout continue de fonctionner.', trialBannerOne: 'Votre essai se termine dans moins d’un jour. Ajoutez votre carte pour que 20 €/mois soient prélevés automatiquement et que rien ne s’arrête.', pastDueBanner: 'Votre dernier paiement a échoué. Stripe va réessayer — mettez à jour votre moyen de paiement pour que vos cartes continuent de fonctionner.', fixPayment: 'Mettre à jour le paiement', trialEnded: 'Votre essai est terminé — les clients ne peuvent plus collecter de tampons tant que vous n’êtes pas abonné.',
     inactiveBanner: 'Votre abonnement n’est pas actif — les clients ne peuvent pas collecter de tampons.', subscribeNow: 'S’abonner — 20 €/mois',
     hello: 'Bonjour, {name}', helloSub: 'Voici comment se porte votre carte de fidélité.',
     statCustomers: 'Clients', statActive: 'Actifs sur 30 jours', statStamps: 'Tampons sur 30 jours', statRewards: 'Récompenses (30 jours)',
